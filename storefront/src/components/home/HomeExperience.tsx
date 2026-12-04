@@ -6,6 +6,7 @@ import { BrandHero } from "@/components/home/BrandHero";
 import { ByobBand } from "@/components/home/ByobBand";
 import { CategoryTiles } from "@/components/home/CategoryTiles";
 import { FeaturedSplit } from "@/components/home/FeaturedSplit";
+import { FundraiserBand } from "@/components/home/FundraiserBand";
 import { JuicesBand } from "@/components/home/JuicesBand";
 import { NewsletterBand } from "@/components/home/NewsletterBand";
 import { ReviewsBand } from "@/components/home/ReviewsBand";
@@ -53,6 +54,7 @@ export function HomeExperience({
       <JuicesBand products={juices} />
       <StoryTeaser />
       <ReviewsBand />
+      <FundraiserBand />
       <ApparelBand />
       <NewsletterBand />
     </>

@@ -70,6 +70,22 @@ export function SiteFooter() {
             <li>Owner: {BRAND.owner}</li>
             <li>
               <a
+                href={SITE.phoneHref}
+                className="transition hover:text-charcoal focus-ring rounded-sm"
+              >
+                {SITE.phone}
+              </a>
+            </li>
+            <li>
+              <a
+                href={SITE.emailHref}
+                className="transition hover:text-charcoal focus-ring rounded-sm"
+              >
+                {SITE.email}
+              </a>
+            </li>
+            <li>
+              <a
                 href={SITE.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -78,6 +94,10 @@ export function SiteFooter() {
                 Message us on Facebook
               </a>
             </li>
+            <li className="text-muted">
+              Instagram {SITE.social.instagramHandle}
+            </li>
+            <li className="text-muted">TikTok {SITE.social.tiktokHandle}</li>
           </ul>
         </div>
       </div>
