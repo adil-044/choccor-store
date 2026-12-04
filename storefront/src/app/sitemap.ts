@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/juices/",
     "/build-a-box/",
     "/apparel/",
+    "/fundraiser/",
     "/our-story/",
     "/contact/",
     "/faq/",

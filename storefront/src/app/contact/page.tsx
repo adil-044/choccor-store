@@ -15,7 +15,7 @@ export default function ContactPage() {
         <p className="eyebrow">Studio</p>
         <h1 className="display-lg mt-3">Contact</h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-          Reach out about orders, trays, or Build a Box.
+          Reach out about orders, trays, Build a Box, or the fundraiser.
         </p>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-12">
@@ -29,6 +29,26 @@ export default function ContactPage() {
                   {SITE.owner}
                 </li>
                 <li>
+                  <span className="text-muted">Phone</span>
+                  <br />
+                  <a
+                    href={SITE.phoneHref}
+                    className="underline underline-offset-4 focus-ring rounded-sm"
+                  >
+                    {SITE.phone}
+                  </a>
+                </li>
+                <li>
+                  <span className="text-muted">Email</span>
+                  <br />
+                  <a
+                    href={SITE.emailHref}
+                    className="underline underline-offset-4 focus-ring rounded-sm"
+                  >
+                    {SITE.email}
+                  </a>
+                </li>
+                <li>
                   <span className="text-muted">Facebook</span>
                   <br />
                   <a
@@ -37,8 +57,18 @@ export default function ContactPage() {
                     rel="noopener noreferrer"
                     className="underline underline-offset-4 focus-ring rounded-sm"
                   >
-                    Message us on Facebook
+                    {SITE.social.facebookHandle}
                   </a>
+                </li>
+                <li>
+                  <span className="text-muted">Instagram</span>
+                  <br />
+                  {SITE.social.instagramHandle}
+                </li>
+                <li>
+                  <span className="text-muted">TikTok</span>
+                  <br />
+                  {SITE.social.tiktokHandle}
                 </li>
               </ul>
             </div>

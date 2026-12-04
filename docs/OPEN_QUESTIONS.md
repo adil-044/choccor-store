@@ -37,10 +37,12 @@ Still needed:
 
 ## Contact & business details
 
-- [ ] Confirm **one** public phone number (two conflicting numbers exist across materials; **hidden** on the live site until confirmed)
-- [ ] Confirm public email / contact form destination (**hidden** until confirmed; form is UI-only)
+- [x] Public phone from fundraiser flyer: **519-802-2082** (`tel:+15198022082`) — now shown on contact, footer, fundraiser
+- [x] Public email from fundraiser flyer: **chocor555@gmail.com** (flyer spelling) — now shown; form remains UI-only until a provider is wired
 - [ ] Confirm business address / pickup / shipping regions
-- [x] Facebook link published: https://www.facebook.com/share/g/1AGZq8sVwy/
+- [x] Facebook link published: https://www.facebook.com/share/g/1AGZq8sVwy/ (flyer handle “choccor”; do not use facebook.com/choccor — that resolves to an unrelated “Choc Cor” page)
+- [ ] Verify Instagram profile URL for **@choccorandmore** (handle shown as text until verified)
+- [ ] Verify TikTok profile URL for **@choc8555** (handle shown as text until verified)
 
 ## Copy & merchandising
 
