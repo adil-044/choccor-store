@@ -40,10 +40,20 @@ const FEATURED = [
   },
 ] as const;
 
+/** Cropped gift-box hero (share icon removed) — explicit size for LCP. */
+const HERO_BOX = {
+  src: "/fundraiser/gift-box.webp",
+  width: 545,
+  height: 983,
+  alt: "Choccor Build Your Own chocolate gift box with CHOCCOR tag and ribbon",
+} as const;
+
 export function FundraiserExperience() {
   const heroRef = useSoftReveal<HTMLElement>();
   const storyRef = useSoftReveal<HTMLElement>();
   const helpRef = useSoftReveal<HTMLElement>();
+  const testimonialRef = useSoftReveal<HTMLElement>();
+  const teamRef = useSoftReveal<HTMLElement>();
   const productsRef = useSoftReveal<HTMLElement>();
   const closeRef = useSoftReveal<HTMLElement>();
   const contactRef = useSoftReveal<HTMLElement>();
@@ -51,26 +61,45 @@ export function FundraiserExperience() {
   return (
     <div className="border-b border-[var(--line)]">
       <section ref={heroRef} className="section-pad bg-cream">
-        <div className="container-choc max-w-3xl">
-          <p className="eyebrow" data-reveal>
-            Fundraiser
-          </p>
-          <h1 className="display-xl mt-4" data-reveal>
-            Help Me Build My Dream
-          </h1>
-          <p
-            className="mt-5 font-display text-2xl italic leading-snug text-cocoa/85 sm:text-3xl"
-            data-reveal
-          >
-            More Than Chocolate… A Dream. A Journey. A Future.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-3" data-reveal>
-            <Link href="/products/" className="btn-primary">
-              Shop the products
-            </Link>
-            <Link href="/contact/" className="btn-secondary">
-              Contact Courtney
-            </Link>
+        <div className="container-choc grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-6 xl:col-span-5">
+            <p className="eyebrow" data-reveal>
+              Fundraiser
+            </p>
+            <h1 className="display-xl mt-4" data-reveal>
+              Help Me Build My Dream
+            </h1>
+            <p
+              className="mt-5 font-display text-2xl italic leading-snug text-cocoa/85 sm:text-3xl"
+              data-reveal
+            >
+              More Than Chocolate… A Dream. A Journey. A Future.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3" data-reveal>
+              <Link href="/products/" className="btn-primary">
+                Shop the products
+              </Link>
+              <Link href="/contact/" className="btn-secondary">
+                Contact Courtney
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 xl:col-span-7" data-reveal>
+            <figure className="mx-auto max-w-md overflow-hidden border border-[var(--line)] bg-cream-deep/50 p-3 sm:p-4 lg:ml-auto lg:mr-0 lg:max-w-lg">
+              <Image
+                src={withBasePath(HERO_BOX.src)}
+                alt={HERO_BOX.alt}
+                width={HERO_BOX.width}
+                height={HERO_BOX.height}
+                priority
+                sizes="(max-width: 1024px) 90vw, 480px"
+                className="h-auto w-full"
+              />
+              <figcaption className="mt-3 text-center text-[11px] tracking-[0.14em] text-muted uppercase">
+                Your Chocolate. Your Toppings. Your Creation.
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -125,6 +154,66 @@ export function FundraiserExperience() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section
+        ref={testimonialRef}
+        className="section-pad border-t border-[var(--line)] bg-cream-soft/50"
+      >
+        <div className="container-choc max-w-3xl">
+          <div data-reveal>
+            <p className="eyebrow">Fundraising with Choccor</p>
+            <p className="mt-3 font-display text-xl italic text-cocoa sm:text-2xl">
+              Supporting Dreams, One Bar at a Time.
+            </p>
+          </div>
+          <blockquote
+            className="mt-10 border-l-2 border-gold/50 pl-6 sm:pl-8"
+            data-reveal
+          >
+            <p className="font-display text-xl leading-relaxed text-charcoal sm:text-2xl">
+              “Courtney and Choccor made fundraising easy, enjoyable, and
+              successful for our son&apos;s soccer team. From accommodating our
+              schedule and batch sizes to driving long distances for deliveries,
+              he kept everything{" "}
+              <em className="not-italic font-medium text-cocoa">
+                super chill and stress-free
+              </em>
+              . He also brought great ideas to get the kids motivated while
+              delivering chocolate bars everyone raved about. As a brand-new team
+              manager, I couldn&apos;t have asked for a more generous, flexible,
+              attentive, and delicious partner to help our team reach its goals.”
+            </p>
+            <footer className="mt-6 text-sm tracking-wide text-muted">
+              — Team manager, youth soccer team
+            </footer>
+          </blockquote>
+        </div>
+      </section>
+
+      <section
+        ref={teamRef}
+        className="section-pad border-t border-[var(--line)] bg-linen/40"
+      >
+        <div className="container-choc grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8" data-reveal>
+            <p className="eyebrow">Teams &amp; schools</p>
+            <h2 className="display-lg mt-3">
+              Fundraising for your team or school?
+            </h2>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+              Choccor works with teams and schools that want to raise funds by
+              selling handmade chocolates. Reach out to Courtney to talk through
+              what could work for your group — no promises on margins, prices, or
+              amounts raised until details are confirmed together.
+            </p>
+          </div>
+          <div className="lg:col-span-4 lg:justify-self-end" data-reveal>
+            <Link href="/contact/" className="btn-primary">
+              Contact Courtney
+            </Link>
+          </div>
         </div>
       </section>
 
