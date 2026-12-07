@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSoftReveal } from "@/components/motion/useSoftReveal";
-import { formatProductPrice } from "@/lib/pricing";
+import { TEAM_TESTIMONIAL } from "@/lib/fundraiserCopy";
+import { PRICE_COMING_SOON_LABEL } from "@/lib/pricing";
 import { withBasePath } from "@/lib/paths";
 import { SITE } from "@/lib/site";
 
@@ -40,13 +41,29 @@ const FEATURED = [
   },
 ] as const;
 
+function emphasizedQuote(quote: string, phrase: string) {
+  const idx = quote.indexOf(phrase);
+  if (idx < 0) return quote;
+  return (
+    <>
+      {quote.slice(0, idx)}
+      <em className="not-italic font-medium text-cocoa">{phrase}</em>
+      {quote.slice(idx + phrase.length)}
+    </>
+  );
+}
+
 export function FundraiserExperience() {
   const heroRef = useSoftReveal<HTMLElement>();
   const storyRef = useSoftReveal<HTMLElement>();
   const helpRef = useSoftReveal<HTMLElement>();
+  const testimonialRef = useSoftReveal<HTMLElement>();
+  const teamRef = useSoftReveal<HTMLElement>();
   const productsRef = useSoftReveal<HTMLElement>();
   const closeRef = useSoftReveal<HTMLElement>();
   const contactRef = useSoftReveal<HTMLElement>();
+
+  const { eyebrow, tagline, quote, emphasize, attribution } = TEAM_TESTIMONIAL;
 
   return (
     <div className="border-b border-[var(--line)]">
@@ -129,6 +146,56 @@ export function FundraiserExperience() {
       </section>
 
       <section
+        ref={testimonialRef}
+        className="section-pad border-t border-[var(--line)] bg-cream-soft/50"
+      >
+        <div className="container-choc max-w-3xl">
+          <div data-reveal>
+            <p className="eyebrow">{eyebrow}</p>
+            <p className="mt-3 font-display text-xl italic text-cocoa sm:text-2xl">
+              {tagline}
+            </p>
+          </div>
+          <blockquote
+            className="mt-10 border-l-2 border-gold/50 pl-6 sm:pl-8"
+            data-reveal
+          >
+            <p className="font-display text-xl leading-relaxed text-charcoal sm:text-2xl">
+              “{emphasizedQuote(quote, emphasize)}”
+            </p>
+            <footer className="mt-6 text-sm tracking-wide text-muted">
+              — {attribution}
+            </footer>
+          </blockquote>
+        </div>
+      </section>
+
+      <section
+        ref={teamRef}
+        className="section-pad border-t border-[var(--line)] bg-linen/40"
+      >
+        <div className="container-choc grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8" data-reveal>
+            <p className="eyebrow">Teams &amp; schools</p>
+            <h2 className="display-lg mt-3">
+              Fundraising for your team or school?
+            </h2>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+              Choccor works with teams and schools that want to raise funds by
+              selling handmade chocolates. Reach out to Courtney to talk through
+              what could work for your group — no promises on margins, prices, or
+              amounts raised until details are confirmed together.
+            </p>
+          </div>
+          <div className="lg:col-span-4 lg:justify-self-end" data-reveal>
+            <Link href="/contact/" className="btn-primary">
+              Contact Courtney
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section
         ref={productsRef}
         className="section-pad border-t border-[var(--line)] bg-cream-soft/40"
       >
@@ -137,8 +204,8 @@ export function FundraiserExperience() {
             <p className="eyebrow">Featured</p>
             <h2 className="display-lg mt-3">Every purchase helps</h2>
             <p className="mt-3 text-sm text-muted">
-              Real Choccor products from the storefront. Prices show{" "}
-              {formatProductPrice()} until retail pricing is confirmed.
+              Real Choccor products from the storefront. Retail pricing is still
+              being confirmed — each item shows {PRICE_COMING_SOON_LABEL}.
             </p>
           </div>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -163,7 +230,7 @@ export function FundraiserExperience() {
                   {item.title}
                 </Link>
                 <p className="mt-2 text-sm tracking-wide text-muted">
-                  {formatProductPrice()}
+                  {PRICE_COMING_SOON_LABEL}
                 </p>
               </article>
             ))}
