@@ -21,6 +21,8 @@ export function useSoftReveal<T extends HTMLElement>(stagger = 0.08) {
     const ctx = gsap.context(() => {
       // immediateRender: false keeps content visible until the tween runs,
       // so below-fold wells are never left as empty cream rectangles on load.
+      // If the section is already in view (or past), finish at opacity 1 so
+      // mobile screenshots / fast scroll never catch empty cream tiles.
       gsap.fromTo(
         items,
         { opacity: 0, y: 22 },
@@ -35,6 +37,11 @@ export function useSoftReveal<T extends HTMLElement>(stagger = 0.08) {
             trigger: el,
             start: "top 88%",
             once: true,
+            onRefresh(self) {
+              if (self.progress > 0 || self.isActive) {
+                self.animation?.progress(1);
+              }
+            },
           },
         }
       );

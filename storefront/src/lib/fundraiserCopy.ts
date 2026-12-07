@@ -12,7 +12,7 @@ export const TEAM_TESTIMONIAL = {
 /** Gift-box hero asset — share icon removed; full banner tagline intact. */
 export const GIFT_BOX_HERO = {
   src: "/home/gift-box.webp",
-  width: 699,
-  height: 990,
+  width: 1008,
+  height: 1489,
   alt: "Choccor Build Your Own chocolate gift box with CHOCCOR tag and ribbon",
 } as const;

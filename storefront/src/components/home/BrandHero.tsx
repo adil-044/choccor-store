@@ -68,20 +68,20 @@ export function BrandHero() {
   return (
     <section ref={root} className="border-b border-[var(--line)] bg-cream">
       <div className="grid lg:grid-cols-2 lg:min-h-[min(88vh,46rem)]">
-        <div className="relative z-[1] flex flex-col justify-center bg-cream px-5 py-16 sm:px-10 sm:py-20 lg:px-14 xl:px-20">
+        <div className="relative z-[1] flex flex-col justify-center bg-cream px-5 py-10 sm:px-10 sm:py-20 lg:px-14 xl:px-20">
           <div className="mx-auto w-full max-w-xl lg:mx-0">
             <p data-hero className="eyebrow">
               {SITE.fullName}
             </p>
             <h1
               data-hero
-              className="mt-5 font-display text-[clamp(2.6rem,6.5vw,4.75rem)] leading-[0.98] tracking-[-0.025em] text-charcoal"
+              className="mt-4 font-display text-[clamp(2.35rem,6.5vw,4.75rem)] leading-[0.98] tracking-[-0.025em] text-charcoal sm:mt-5"
             >
               {SITE.tagline}
             </h1>
             <p
               data-hero
-              className="mt-6 max-w-md text-base leading-relaxed text-muted sm:text-lg"
+              className="mt-4 hidden max-w-md text-base leading-relaxed text-muted sm:mt-6 sm:block sm:text-lg"
             >
               Handmade chocolates and natural juices by {BRAND.owner} — creating
               sweet and blissful treats to remind you it&apos;s never too late to
@@ -89,7 +89,7 @@ export function BrandHero() {
             </p>
             <div
               data-hero
-              className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center"
+              className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:items-center"
             >
               <Link href="/shop/" className="btn-primary w-full sm:w-auto">
                 Shop chocolates
@@ -107,13 +107,11 @@ export function BrandHero() {
           </div>
         </div>
 
-        {/* Gift box — contain so the full gold band tagline stays visible.
-            Do not put data-hero here: that fade would hide the LCP image. */}
-        <div className="relative flex min-h-[22rem] items-center justify-center overflow-hidden bg-cream-deep sm:min-h-[28rem] lg:min-h-full">
-          <div
-            className="relative flex h-full w-full items-center justify-center p-4 sm:p-6 lg:p-8"
-            data-parallax-hero
-          >
+        {/* Gift box — always painted (no data-hero fade). w-full (not w-auto) so
+            mobile never collapses to an empty cream slot; max-h keeps the full
+            gold-band tagline in the first mobile viewport. */}
+        <div className="relative flex items-center justify-center bg-cream-deep px-4 pb-8 pt-2 sm:px-6 sm:py-10 lg:min-h-full lg:px-8 lg:py-12">
+          <div className="relative mx-auto w-full max-w-md lg:max-w-lg" data-parallax-hero>
             <Image
               src={withBasePath(GIFT_BOX_HERO.src)}
               alt={GIFT_BOX_HERO.alt}
@@ -121,7 +119,7 @@ export function BrandHero() {
               height={GIFT_BOX_HERO.height}
               priority
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="h-auto max-h-[min(78vh,40rem)] w-auto max-w-full object-contain"
+              className="h-auto w-full max-h-[min(38vh,18.5rem)] object-contain object-center sm:max-h-[min(60vh,30rem)] lg:max-h-[min(78vh,40rem)]"
             />
           </div>
         </div>
