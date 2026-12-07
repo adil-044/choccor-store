@@ -7,6 +7,7 @@ import { ByobBand } from "@/components/home/ByobBand";
 import { CategoryTiles } from "@/components/home/CategoryTiles";
 import { FeaturedSplit } from "@/components/home/FeaturedSplit";
 import { FundraiserBand } from "@/components/home/FundraiserBand";
+import { HomeTestimonialBand } from "@/components/home/HomeTestimonialBand";
 import { JuicesBand } from "@/components/home/JuicesBand";
 import { NewsletterBand } from "@/components/home/NewsletterBand";
 import { ReviewsBand } from "@/components/home/ReviewsBand";
@@ -47,6 +48,7 @@ export function HomeExperience({
         </div>
       )}
       <BrandHero />
+      <HomeTestimonialBand />
       <CategoryTiles />
       <Bestsellers products={bestsellers} />
       {trayProduct && <FeaturedSplit product={trayProduct} gallery={gallery} />}

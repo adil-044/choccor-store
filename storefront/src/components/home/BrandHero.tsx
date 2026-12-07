@@ -6,15 +6,16 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BRAND } from "@/lib/catalog";
+import { GIFT_BOX_HERO } from "@/lib/fundraiserCopy";
 import { withBasePath } from "@/lib/paths";
 import { SITE } from "@/lib/site";
 
 let registered = false;
 
 /**
- * Clean split hero — cream editorial panel + one real tray photograph.
- * Do not use /hero-products.webp here: that asset is a pre-composited mock
- * with translucent overlays that read as ghosts behind the headline.
+ * Cream editorial split hero — headline/CTAs left, gift-box product visual right.
+ * LCP image: gift box with priority + explicit dimensions.
+ * GSAP intro + parallax skipped when prefers-reduced-motion.
  */
 export function BrandHero() {
   const root = useRef<HTMLElement | null>(null);
@@ -45,11 +46,11 @@ export function BrandHero() {
       if (photo) {
         gsap.fromTo(
           photo,
-          { scale: 1.06 },
+          { scale: 1.04 },
           { scale: 1, duration: 1.4, ease: "power2.out" }
         );
         gsap.to(photo, {
-          yPercent: 6,
+          yPercent: 5,
           ease: "none",
           scrollTrigger: {
             trigger: el,
@@ -65,12 +66,8 @@ export function BrandHero() {
   }, []);
 
   return (
-    <section
-      ref={root}
-      className="border-b border-[var(--line)] bg-cream"
-    >
+    <section ref={root} className="border-b border-[var(--line)] bg-cream">
       <div className="grid lg:grid-cols-2 lg:min-h-[min(88vh,46rem)]">
-        {/* Text — solid cream, no photo bleed underneath */}
         <div className="relative z-[1] flex flex-col justify-center bg-cream px-5 py-16 sm:px-10 sm:py-20 lg:px-14 xl:px-20">
           <div className="mx-auto w-full max-w-xl lg:mx-0">
             <p data-hero className="eyebrow">
@@ -110,16 +107,21 @@ export function BrandHero() {
           </div>
         </div>
 
-        {/* Photo — full-bleed to the right edge; single clean tray shot */}
-        <div className="relative min-h-[22rem] overflow-hidden bg-cream-deep sm:min-h-[28rem] lg:min-h-full">
-          <div className="absolute inset-0" data-parallax-hero>
+        {/* Gift box — contain so the full gold band tagline stays visible */}
+        <div className="relative flex min-h-[22rem] items-center justify-center overflow-hidden bg-cream-deep sm:min-h-[28rem] lg:min-h-full">
+          <div
+            className="relative flex h-full w-full items-center justify-center p-4 sm:p-6 lg:p-8"
+            data-parallax-hero
+            data-hero
+          >
             <Image
-              src={withBasePath("/products/chocolate-tray.webp")}
-              alt="Choccor chocolate tray — handmade assortment for parties and gifting"
-              fill
+              src={withBasePath(GIFT_BOX_HERO.src)}
+              alt={GIFT_BOX_HERO.alt}
+              width={GIFT_BOX_HERO.width}
+              height={GIFT_BOX_HERO.height}
               priority
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover object-center"
+              className="h-auto max-h-[min(78vh,40rem)] w-auto max-w-full object-contain"
             />
           </div>
         </div>

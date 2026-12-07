@@ -6,7 +6,7 @@ export const metadata = pageMetadata({
   description:
     "Help Me Build My Dream — More Than Chocolate… A Dream. A Journey. A Future. Support Choccor by buying a product. Fundraising for teams and schools welcome.",
   path: "/fundraiser/",
-  image: "/fundraiser/gift-box.webp",
+  image: "/products/build-your-own-bar-milk.webp",
 });
 
 export default function FundraiserPage() {

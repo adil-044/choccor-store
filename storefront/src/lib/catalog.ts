@@ -86,7 +86,7 @@ export const FAQ_ITEMS = [
   {
     question: "Where can I see prices?",
     answer:
-      "Retail pricing will appear on the site soon. Until then, products show Price coming soon.",
+      "Retail pricing will appear on the site soon. Until then, each product shows Price coming soon.",
   },
 ] as const;
 

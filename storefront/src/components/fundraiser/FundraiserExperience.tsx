@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSoftReveal } from "@/components/motion/useSoftReveal";
-import { formatProductPrice } from "@/lib/pricing";
+import { TEAM_TESTIMONIAL } from "@/lib/fundraiserCopy";
+import { PRICE_COMING_SOON_LABEL } from "@/lib/pricing";
 import { withBasePath } from "@/lib/paths";
 import { SITE } from "@/lib/site";
 
@@ -40,13 +41,17 @@ const FEATURED = [
   },
 ] as const;
 
-/** Cropped gift-box hero (share icon removed) — explicit size for LCP. */
-const HERO_BOX = {
-  src: "/fundraiser/gift-box.webp",
-  width: 545,
-  height: 983,
-  alt: "Choccor Build Your Own chocolate gift box with CHOCCOR tag and ribbon",
-} as const;
+function emphasizedQuote(quote: string, phrase: string) {
+  const idx = quote.indexOf(phrase);
+  if (idx < 0) return quote;
+  return (
+    <>
+      {quote.slice(0, idx)}
+      <em className="not-italic font-medium text-cocoa">{phrase}</em>
+      {quote.slice(idx + phrase.length)}
+    </>
+  );
+}
 
 export function FundraiserExperience() {
   const heroRef = useSoftReveal<HTMLElement>();
@@ -58,48 +63,31 @@ export function FundraiserExperience() {
   const closeRef = useSoftReveal<HTMLElement>();
   const contactRef = useSoftReveal<HTMLElement>();
 
+  const { eyebrow, tagline, quote, emphasize, attribution } = TEAM_TESTIMONIAL;
+
   return (
     <div className="border-b border-[var(--line)]">
       <section ref={heroRef} className="section-pad bg-cream">
-        <div className="container-choc grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-6 xl:col-span-5">
-            <p className="eyebrow" data-reveal>
-              Fundraiser
-            </p>
-            <h1 className="display-xl mt-4" data-reveal>
-              Help Me Build My Dream
-            </h1>
-            <p
-              className="mt-5 font-display text-2xl italic leading-snug text-cocoa/85 sm:text-3xl"
-              data-reveal
-            >
-              More Than Chocolate… A Dream. A Journey. A Future.
-            </p>
-            <div className="mt-10 flex flex-wrap gap-3" data-reveal>
-              <Link href="/products/" className="btn-primary">
-                Shop the products
-              </Link>
-              <Link href="/contact/" className="btn-secondary">
-                Contact Courtney
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6 xl:col-span-7" data-reveal>
-            <figure className="mx-auto max-w-md overflow-hidden border border-[var(--line)] bg-cream-deep/50 p-3 sm:p-4 lg:ml-auto lg:mr-0 lg:max-w-lg">
-              <Image
-                src={withBasePath(HERO_BOX.src)}
-                alt={HERO_BOX.alt}
-                width={HERO_BOX.width}
-                height={HERO_BOX.height}
-                priority
-                sizes="(max-width: 1024px) 90vw, 480px"
-                className="h-auto w-full"
-              />
-              <figcaption className="mt-3 text-center text-[11px] tracking-[0.14em] text-muted uppercase">
-                Your Chocolate. Your Toppings. Your Creation.
-              </figcaption>
-            </figure>
+        <div className="container-choc max-w-3xl">
+          <p className="eyebrow" data-reveal>
+            Fundraiser
+          </p>
+          <h1 className="display-xl mt-4" data-reveal>
+            Help Me Build My Dream
+          </h1>
+          <p
+            className="mt-5 font-display text-2xl italic leading-snug text-cocoa/85 sm:text-3xl"
+            data-reveal
+          >
+            More Than Chocolate… A Dream. A Journey. A Future.
+          </p>
+          <div className="mt-10 flex flex-wrap gap-3" data-reveal>
+            <Link href="/products/" className="btn-primary">
+              Shop the products
+            </Link>
+            <Link href="/contact/" className="btn-secondary">
+              Contact Courtney
+            </Link>
           </div>
         </div>
       </section>
@@ -163,9 +151,9 @@ export function FundraiserExperience() {
       >
         <div className="container-choc max-w-3xl">
           <div data-reveal>
-            <p className="eyebrow">Fundraising with Choccor</p>
+            <p className="eyebrow">{eyebrow}</p>
             <p className="mt-3 font-display text-xl italic text-cocoa sm:text-2xl">
-              Supporting Dreams, One Bar at a Time.
+              {tagline}
             </p>
           </div>
           <blockquote
@@ -173,20 +161,10 @@ export function FundraiserExperience() {
             data-reveal
           >
             <p className="font-display text-xl leading-relaxed text-charcoal sm:text-2xl">
-              “Courtney and Choccor made fundraising easy, enjoyable, and
-              successful for our son&apos;s soccer team. From accommodating our
-              schedule and batch sizes to driving long distances for deliveries,
-              he kept everything{" "}
-              <em className="not-italic font-medium text-cocoa">
-                super chill and stress-free
-              </em>
-              . He also brought great ideas to get the kids motivated while
-              delivering chocolate bars everyone raved about. As a brand-new team
-              manager, I couldn&apos;t have asked for a more generous, flexible,
-              attentive, and delicious partner to help our team reach its goals.”
+              “{emphasizedQuote(quote, emphasize)}”
             </p>
             <footer className="mt-6 text-sm tracking-wide text-muted">
-              — Team manager, youth soccer team
+              — {attribution}
             </footer>
           </blockquote>
         </div>
@@ -226,8 +204,8 @@ export function FundraiserExperience() {
             <p className="eyebrow">Featured</p>
             <h2 className="display-lg mt-3">Every purchase helps</h2>
             <p className="mt-3 text-sm text-muted">
-              Real Choccor products from the storefront. Prices show{" "}
-              {formatProductPrice()} until retail pricing is confirmed.
+              Real Choccor products from the storefront. Retail pricing is still
+              being confirmed — each item shows {PRICE_COMING_SOON_LABEL}.
             </p>
           </div>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -252,7 +230,7 @@ export function FundraiserExperience() {
                   {item.title}
                 </Link>
                 <p className="mt-2 text-sm tracking-wide text-muted">
-                  {formatProductPrice()}
+                  {PRICE_COMING_SOON_LABEL}
                 </p>
               </article>
             ))}
