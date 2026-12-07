@@ -107,12 +107,12 @@ export function BrandHero() {
           </div>
         </div>
 
-        {/* Gift box — contain so the full gold band tagline stays visible */}
+        {/* Gift box — contain so the full gold band tagline stays visible.
+            Do not put data-hero here: that fade would hide the LCP image. */}
         <div className="relative flex min-h-[22rem] items-center justify-center overflow-hidden bg-cream-deep sm:min-h-[28rem] lg:min-h-full">
           <div
             className="relative flex h-full w-full items-center justify-center p-4 sm:p-6 lg:p-8"
             data-parallax-hero
-            data-hero
           >
             <Image
               src={withBasePath(GIFT_BOX_HERO.src)}
