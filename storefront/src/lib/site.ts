@@ -8,9 +8,14 @@ export const SITE = {
   agency: "Uptisement",
   /** Public Facebook share link provided by the client. */
   facebookUrl: "https://www.facebook.com/share/g/1AGZq8sVwy/",
-  /** Live Pages origin (used for absolute SEO / OG URLs). */
-  origin: "https://adil-044.github.io",
-  basePath: "/choccor-store",
+  /**
+   * Canonical production origin (self-hosted). Override with NEXT_PUBLIC_SITE_URL.
+   */
+  origin: (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://choccor.store"
+  ).replace(/\/$/, ""),
+  /** No GitHub Pages subpath — site is served at domain root. */
+  basePath: "",
   /** Confirmed on Courtney's printed fundraiser flyer. */
   phone: "519-802-2082",
   phoneHref: "tel:+15198022082",
@@ -56,7 +61,7 @@ export const NAV_POLICIES = [
 ] as const;
 
 export function absoluteUrl(path = "/"): string {
-  const base = `${SITE.origin}${SITE.basePath}`.replace(/\/$/, "");
+  const base = SITE.origin.replace(/\/$/, "");
   if (!path || path === "/") return `${base}/`;
   return path.startsWith("/") ? `${base}${path}` : `${base}/${path}`;
 }

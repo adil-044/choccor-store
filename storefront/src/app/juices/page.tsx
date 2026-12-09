@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { productsBySection } from "@/lib/catalog";
-import { withLocalAssetPaths } from "@/lib/medusa";
+import { getCatalogProducts } from "@/lib/medusa";
+import { formatProductPrice } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
+
+export const revalidate = 60;
 
 export const metadata = pageMetadata({
   title: "Natural Juices",
@@ -12,8 +14,11 @@ export const metadata = pageMetadata({
   image: "/products/juice-berry-rush.webp",
 });
 
-export default function JuicesPage() {
-  const juices = productsBySection("juices").map(withLocalAssetPaths);
+export default async function JuicesPage() {
+  const { products } = await getCatalogProducts();
+  const juices = products.filter(
+    (p) => p.category === "juice" || p.homepageSection === "juices"
+  );
 
   return (
     <div className="border-b border-[var(--line)]">
@@ -46,7 +51,7 @@ export default function JuicesPage() {
               </h2>
               <p className="mt-1 text-sm italic text-muted">{product.subtitle}</p>
               <p className="mt-3 text-sm tracking-wide text-muted">
-                {product.priceLabel}
+                {formatProductPrice(product.priceAmount, product.currencyCode)}
               </p>
             </article>
           ))}

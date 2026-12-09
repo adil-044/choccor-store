@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useCart } from "@/lib/cart";
-import { formatCartSubtotal, formatProductPrice } from "@/lib/pricing";
+import { formatCartMoney, formatProductPrice } from "@/lib/pricing";
 import { withBasePath } from "@/lib/paths";
 
 export function CartDrawer() {
   const {
     lines,
+    cart,
     itemCount,
     drawerOpen,
     closeDrawer,
@@ -31,6 +32,9 @@ export function CartDrawer() {
   }, [drawerOpen, closeDrawer]);
 
   if (!drawerOpen) return null;
+
+  const currency = cart?.currency_code || "cad";
+  const subtotal = cart?.item_subtotal ?? cart?.subtotal ?? null;
 
   return (
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Cart">
@@ -83,7 +87,7 @@ export function CartDrawer() {
                   <div className="relative h-20 w-20 shrink-0 overflow-hidden bg-cream-deep/50">
                     <Image
                       src={
-                        line.image.startsWith("http") || line.image.startsWith(withBasePath("/"))
+                        line.image.startsWith("http")
                           ? line.image
                           : withBasePath(line.image)
                       }
@@ -103,7 +107,7 @@ export function CartDrawer() {
                       </p>
                     )}
                     <p className="mt-2 text-xs tracking-wide text-muted">
-                      {formatProductPrice()}
+                      {formatProductPrice(line.unitPrice, line.currencyCode || currency)}
                     </p>
                     <div className="mt-3 flex items-center gap-3">
                       <label className="sr-only" htmlFor={`qty-${line.id}`}>
@@ -116,14 +120,17 @@ export function CartDrawer() {
                         max={99}
                         value={line.quantity}
                         onChange={(e) =>
-                          setQuantity(line.id, Math.max(1, Number(e.target.value) || 1))
+                          void setQuantity(
+                            line.id,
+                            Math.max(1, Number(e.target.value) || 1)
+                          )
                         }
                         className="field-input w-16 py-1.5 text-center"
                       />
                       <button
                         type="button"
                         className="text-[11px] uppercase tracking-[0.16em] text-muted hover:text-charcoal"
-                        onClick={() => removeLine(line.id)}
+                        onClick={() => void removeLine(line.id)}
                       >
                         Remove
                       </button>
@@ -138,7 +145,9 @@ export function CartDrawer() {
         <div className="border-t border-[var(--line)] px-5 py-5">
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted">Subtotal</span>
-            <span className="text-sm text-muted">{formatCartSubtotal()}</span>
+            <span className="text-sm text-muted">
+              {formatCartMoney(subtotal, currency)}
+            </span>
           </div>
           <Link
             href="/cart/"

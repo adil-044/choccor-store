@@ -34,7 +34,7 @@ export function JuicesBand({ products }: { products: StorefrontProduct[] }) {
                     {p.title}
                   </span>
                   <span className="text-xs tracking-wide text-muted">
-                    {formatProductPrice()}
+                    {formatProductPrice(p.priceAmount, p.currencyCode)}
                   </span>
                 </Link>
               </li>

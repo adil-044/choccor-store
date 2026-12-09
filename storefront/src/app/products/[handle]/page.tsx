@@ -1,15 +1,20 @@
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/product/ProductDetail";
-import { PRODUCTS, relatedProducts } from "@/lib/catalog";
+import { relatedProducts } from "@/lib/catalog";
 import {
+  getCatalogProducts,
   getStorefrontProduct,
+  listProductHandles,
   withLocalAssetPaths,
   type StorefrontProduct,
 } from "@/lib/medusa";
 import { pageMetadata } from "@/lib/seo";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ handle: p.handle }));
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const handles = await listProductHandles();
+  return handles.map((handle) => ({ handle }));
 }
 
 export async function generateMetadata({
@@ -18,7 +23,7 @@ export async function generateMetadata({
   params: Promise<{ handle: string }>;
 }) {
   const { handle } = await params;
-  const product = PRODUCTS.find((p) => p.handle === handle);
+  const product = await getStorefrontProduct(handle);
   if (!product) return {};
   return pageMetadata({
     title: product.title,
@@ -37,7 +42,15 @@ export default async function ProductPage({
   const product = await getStorefrontProduct(handle);
   if (!product) notFound();
 
-  const related = relatedProducts(handle, 4).map(withLocalAssetPaths);
+  const { products } = await getCatalogProducts();
+  const fromCatalog = products
+    .filter((p) => p.handle !== handle && p.category === product.category)
+    .slice(0, 4);
+  const related =
+    fromCatalog.length > 0
+      ? fromCatalog
+      : relatedProducts(handle, 4).map(withLocalAssetPaths);
+
   const gallery = buildGallery(product, related);
 
   return (

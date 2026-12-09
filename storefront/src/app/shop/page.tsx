@@ -2,6 +2,8 @@ import { ShopExperience } from "@/components/shop/ShopExperience";
 import { getCatalogProducts } from "@/lib/medusa";
 import { pageMetadata } from "@/lib/seo";
 
+export const revalidate = 60;
+
 export const metadata = pageMetadata({
   title: "Shop",
   description:

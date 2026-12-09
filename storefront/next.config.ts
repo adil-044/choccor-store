@@ -1,23 +1,21 @@
 import type { NextConfig } from "next";
 
 /**
- * GitHub Pages project sites serve under /<repo>/ (e.g. /choccor-store).
- * Set NEXT_PUBLIC_BASE_PATH=/choccor-store for Pages builds; leave unset for local root.
+ * Self-hosted Next.js (VPS + Caddy at choccor.store).
+ * No static export / GitHub Pages basePath.
  */
-const rawBase = process.env.NEXT_PUBLIC_BASE_PATH || "";
-const basePath = rawBase.replace(/\/$/, "");
-
 const nextConfig: NextConfig = {
-  // Static export for shareable zip / GitHub Pages (no Node backend)
-  output: "export",
-  ...(basePath
-    ? {
-        basePath,
-        assetPrefix: basePath,
-      }
-    : {}),
   images: {
-    unoptimized: true,
+    remotePatterns: [
+      { protocol: "https", hostname: "api.choccor.store", pathname: "/**" },
+      { protocol: "https", hostname: "**.choccor.store", pathname: "/**" },
+      { protocol: "http", hostname: "localhost", pathname: "/**" },
+      { protocol: "http", hostname: "127.0.0.1", pathname: "/**" },
+      // Common Medusa / S3 / CDN hosts for product media
+      { protocol: "https", hostname: "**.amazonaws.com", pathname: "/**" },
+      { protocol: "https", hostname: "medusa-public-images.s3.eu-west-1.amazonaws.com", pathname: "/**" },
+      { protocol: "https", hostname: "**.supabase.co", pathname: "/**" },
+    ],
     formats: ["image/avif", "image/webp"],
   },
   trailingSlash: true,

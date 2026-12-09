@@ -3,14 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/lib/cart";
-import { formatCartSubtotal, formatProductPrice } from "@/lib/pricing";
+import { formatCartMoney, formatProductPrice } from "@/lib/pricing";
 import { withBasePath } from "@/lib/paths";
 
 export function CartPage() {
-  const { lines, itemCount, setQuantity, removeLine, ready } = useCart();
+  const { lines, cart, itemCount, setQuantity, removeLine, ready } = useCart();
+  const currency = cart?.currency_code || "cad";
+  const subtotal = cart?.item_subtotal ?? cart?.subtotal ?? null;
 
   function img(src: string) {
-    if (src.startsWith("http") || src.includes("/choccor-store/")) return src;
+    if (src.startsWith("http")) return src;
     return withBasePath(src);
   }
 
@@ -60,7 +62,7 @@ export function CartPage() {
                       </p>
                     )}
                     <p className="mt-3 text-sm tracking-wide text-muted">
-                      {formatProductPrice()}
+                      {formatProductPrice(line.unitPrice, line.currencyCode || currency)}
                     </p>
                     <div className="mt-4 flex flex-wrap items-center gap-4">
                       <input
@@ -70,14 +72,17 @@ export function CartPage() {
                         value={line.quantity}
                         aria-label={`Quantity for ${line.title}`}
                         onChange={(e) =>
-                          setQuantity(line.id, Math.max(1, Number(e.target.value) || 1))
+                          void setQuantity(
+                            line.id,
+                            Math.max(1, Number(e.target.value) || 1)
+                          )
                         }
                         className="field-input w-20 text-center"
                       />
                       <button
                         type="button"
                         className="text-[11px] uppercase tracking-[0.16em] text-muted hover:text-charcoal"
-                        onClick={() => removeLine(line.id)}
+                        onClick={() => void removeLine(line.id)}
                       >
                         Remove
                       </button>
@@ -95,18 +100,25 @@ export function CartPage() {
                 </p>
                 <div className="mt-6 flex items-center justify-between gap-4">
                   <span className="text-sm text-muted">Subtotal</span>
-                  <span className="text-sm text-muted">{formatCartSubtotal()}</span>
+                  <span className="text-sm text-muted">
+                    {formatCartMoney(subtotal, currency)}
+                  </span>
                 </div>
+                {cart?.tax_total != null && (
+                  <div className="mt-2 flex items-center justify-between gap-4">
+                    <span className="text-sm text-muted">Tax</span>
+                    <span className="text-sm text-muted">
+                      {formatCartMoney(cart.tax_total, currency)}
+                    </span>
+                  </div>
+                )}
                 <Link href="/checkout/" className="btn-primary mt-6 w-full">
                   Checkout
                   <span className="text-gold" aria-hidden>
                     ❦
                   </span>
                 </Link>
-                <Link
-                  href="/shop/"
-                  className="btn-ghost mt-2 w-full"
-                >
+                <Link href="/shop/" className="btn-ghost mt-2 w-full">
                   Continue shopping
                 </Link>
               </div>

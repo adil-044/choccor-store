@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { PRODUCTS } from "@/lib/catalog";
+import { listProductHandles } from "@/lib/medusa";
 import { absoluteUrl } from "@/lib/site";
 
-export const dynamic = "force-static";
+export const revalidate = 60;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "/",
     "/shop/",
@@ -20,7 +20,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/privacy/",
   ];
 
-  const productRoutes = PRODUCTS.map((p) => `/products/${p.handle}/`);
+  let productRoutes: string[] = [];
+  try {
+    const handles = await listProductHandles();
+    productRoutes = handles.map((h) => `/products/${h}/`);
+  } catch {
+    productRoutes = [];
+  }
 
   return [...staticRoutes, ...productRoutes].map((path) => ({
     url: absoluteUrl(path),

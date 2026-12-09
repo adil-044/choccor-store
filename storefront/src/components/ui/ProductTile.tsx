@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import type { StorefrontProduct } from "@/lib/medusa";
 import { collectionLabel } from "@/lib/catalog";
@@ -20,6 +21,8 @@ export function ProductTile({
   compactMeta?: boolean;
 }) {
   const { addProduct } = useCart();
+  const [busy, setBusy] = useState(false);
+  const canAdd = showQuickAdd && !product.exampleOnly && product.canAddToCart;
 
   return (
     <article data-reveal className="group flex h-full flex-col">
@@ -53,23 +56,27 @@ export function ProductTile({
         )}
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <p className="text-sm tracking-wide text-muted">
-            {formatProductPrice()}
+            {formatProductPrice(product.priceAmount, product.currencyCode)}
           </p>
-          {showQuickAdd && !product.exampleOnly && (
+          {canAdd ? (
             <button
               type="button"
-              className="text-[11px] uppercase tracking-[0.16em] text-accent underline-offset-4 transition hover:underline focus-ring rounded-sm"
-              onClick={() =>
-                addProduct({
+              disabled={busy}
+              className="text-[11px] uppercase tracking-[0.16em] text-accent underline-offset-4 transition hover:underline focus-ring rounded-sm disabled:opacity-50"
+              onClick={async () => {
+                setBusy(true);
+                await addProduct({
                   handle: product.handle,
                   title: product.title,
                   image: product.image,
-                })
-              }
+                  variantId: product.variantId,
+                });
+                setBusy(false);
+              }}
             >
               Add
             </button>
-          )}
+          ) : null}
         </div>
       </div>
     </article>

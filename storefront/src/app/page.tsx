@@ -3,6 +3,8 @@ import { getHomepageProducts } from "@/lib/medusa";
 import { pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
+export const revalidate = 60;
+
 export const metadata = pageMetadata({
   title: SITE.fullName,
   description:
