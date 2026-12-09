@@ -56,7 +56,7 @@ type CartContextValue = {
     quantity?: number;
     variantId?: string | null;
   }) => Promise<{ ok: boolean; error?: string }>;
-  /** Build-a-box remains local-only until a Medusa BYOB variant exists. */
+  /** Build-a-box stays in the browser until online box checkout is enabled. */
   addBox: (picks: BoxPick[]) => void;
   setQuantity: (id: string, quantity: number) => Promise<void>;
   removeLine: (id: string) => Promise<void>;

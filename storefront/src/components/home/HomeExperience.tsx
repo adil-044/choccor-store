@@ -43,7 +43,7 @@ export function HomeExperience({
       {process.env.NODE_ENV === "development" && source === "fallback" && (
         <div className="border-b border-[var(--line)] bg-cream-deep/60">
           <p className="container-choc py-1.5 text-center text-[11px] tracking-wide text-muted/80">
-            Preview mode — seeded catalog (Medusa offline)
+            Preview mode — showing sample products
           </p>
         </div>
       )}

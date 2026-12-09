@@ -30,6 +30,10 @@ export function CartPage() {
         ) : lines.length === 0 ? (
           <div className="mt-12 max-w-md">
             <p className="font-display text-3xl text-charcoal">Your cart is empty</p>
+            <p className="mt-3 max-w-md text-sm text-muted">
+              Add chocolates from the shop to check out. Custom boxes can be
+              ordered by contacting us for now.
+            </p>
             <Link href="/shop/" className="btn-primary mt-6 inline-flex w-auto">
               Shop chocolates
               <span className="text-gold" aria-hidden>

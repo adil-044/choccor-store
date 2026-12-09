@@ -67,7 +67,8 @@ export function CartDrawer() {
             <div className="py-10 text-center">
               <p className="font-display text-2xl text-charcoal">Nothing here yet</p>
               <p className="mt-2 text-sm text-muted">
-                Add chocolates from the shop, or build a box of nine.
+                Add chocolates from the shop to check out. Custom boxes can be
+                ordered by contacting us for now.
               </p>
               <Link
                 href="/shop/"

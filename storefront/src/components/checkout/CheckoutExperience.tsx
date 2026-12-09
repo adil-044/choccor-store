@@ -266,8 +266,8 @@ export function CheckoutExperience() {
         <p className="eyebrow">Checkout</p>
         <h1 className="display-lg mt-3">Your cart is empty</h1>
         <p className="mt-4 text-muted">
-          Add priced products from the shop to check out. Custom box drafts stay
-          in this browser until online box checkout is enabled.
+          Add chocolates from the shop to check out. Custom boxes can be ordered
+          by contacting us for now.
         </p>
         <Link href="/shop/" className="btn-primary mt-8 inline-flex w-auto">
           Shop chocolates
@@ -285,7 +285,8 @@ export function CheckoutExperience() {
         <p className="eyebrow">Checkout</p>
         <h1 className="display-lg mt-3">Secure checkout</h1>
         <p className="mt-3 max-w-xl text-sm text-muted">
-          Canada / CAD. Tax is calculated by Medusa — we never invent HST or shipping rates.
+          Prices and tax are in Canadian dollars. Shipping options appear once
+          your address is saved.
         </p>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-12">
@@ -334,7 +335,7 @@ export function CheckoutExperience() {
                 {options.length === 0 ? (
                   <p className="text-sm leading-relaxed text-muted">
                     No shipping or pickup options are available for this cart yet.
-                    Please contact us to arrange delivery — we never invent rates.
+                    Please contact us to arrange delivery or pickup.
                   </p>
                 ) : (
                   <ul className="space-y-3">
@@ -377,7 +378,7 @@ export function CheckoutExperience() {
                   </p>
                 ) : !clientSecret || !activeCart ? (
                   <p className="text-sm text-muted">
-                    {busy ? "Preparing secure payment…" : "Waiting for payment session…"}
+                    {busy ? "Preparing secure payment…" : "Preparing payment…"}
                   </p>
                 ) : (
                   <Elements

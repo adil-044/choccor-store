@@ -92,7 +92,7 @@ export async function getOrCreateCart(): Promise<CartDTO | null> {
 
   const region = await getCanadaRegion();
   if (!region) {
-    throw new Error("Canada / CAD region is not configured in Medusa.");
+    throw new Error("Checkout isn’t available right now. Please try again later or contact us.");
   }
 
   try {
@@ -110,7 +110,7 @@ export async function getOrCreateCart(): Promise<CartDTO | null> {
 export async function addToCart(variantId: string, quantity = 1): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!variantId) return { ok: false, error: "This product cannot be added yet." };
   if (!hasPublishableKey()) {
-    return { ok: false, error: "Store API key is not configured." };
+    return { ok: false, error: "Online ordering isn’t available right now. Please contact us." };
   }
   try {
     const cart = await getOrCreateCart();
@@ -203,7 +203,7 @@ export async function initiateStripePaymentSession(): Promise<
       provider_id: STRIPE_PROVIDER_ID,
     });
     const updated = (res.cart as CartDTO) || (await retrieveCart(cart.id));
-    if (!updated) return { ok: false, error: "Payment session created but cart missing." };
+    if (!updated) return { ok: false, error: "We couldn’t start payment. Please try again or contact us." };
     const session = updated.payment_collection?.payment_sessions?.find(
       (s) => s.provider_id === STRIPE_PROVIDER_ID
     );
@@ -231,7 +231,7 @@ export async function placeOrder(cartId?: string): Promise<
     }
     return {
       ok: false,
-      error: "Payment succeeded but the order could not be completed. Contact us with your cart details.",
+      error: "Payment went through, but we couldn’t finish the order. Please contact us so we can help.",
     };
   } catch (e) {
     return { ok: false, error: errMessage(e) };

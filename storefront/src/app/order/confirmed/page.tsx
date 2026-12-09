@@ -28,8 +28,8 @@ export default async function OrderConfirmedPage({
               <span className="text-charcoal">#{id}</span>
             </>
           ) : null}
-          . A confirmation email is on its way if Medusa notifications are
-          enabled. Questions? Reach Courtney anytime.
+          . Keep an eye on your inbox for confirmation. Questions? Reach
+          Courtney anytime.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link href="/shop/" className="btn-primary w-auto">
