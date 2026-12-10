@@ -20,7 +20,7 @@ export function pageMetadata({
   const url = absoluteUrl(path);
   const imageUrl = image.startsWith("http")
     ? image
-    : `${SITE.origin}${withBasePath(image.startsWith("/") ? image : `/${image}`)}`;
+    : absoluteUrl(withBasePath(image.startsWith("/") ? image : `/${image}`));
 
   const isHome = path === "/" || path === "";
 
@@ -29,7 +29,7 @@ export function pageMetadata({
     description,
     alternates: { canonical: url },
     openGraph: {
-      title: `${title} · ${SITE.name}`,
+      title: isHome ? title : `${title} · ${SITE.name}`,
       description,
       url,
       siteName: SITE.fullName,
@@ -39,7 +39,7 @@ export function pageMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} · ${SITE.name}`,
+      title: isHome ? title : `${title} · ${SITE.name}`,
       description,
       images: [imageUrl],
     },

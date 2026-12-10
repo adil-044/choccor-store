@@ -21,6 +21,9 @@ export function ProductDetail({
   const { addProduct } = useCart();
   const [active, setActive] = useState(0);
   const [qty, setQty] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [cartError, setCartError] = useState<string | null>(null);
+  const canAdd = product.canAddToCart && !product.exampleOnly;
   const hasIngredients = Boolean(product.ingredients?.length);
   const [openAcc, setOpenAcc] = useState<string | null>(
     hasIngredients ? "ingredients" : "allergens"
@@ -132,44 +135,64 @@ export function ProductDetail({
 
             <div className="mt-8 hairline pt-6">
               <p className="font-display text-3xl text-charcoal">
-                {formatProductPrice()}
+                {formatProductPrice(product.priceAmount, product.currencyCode)}
               </p>
             </div>
 
-            <div className="mt-8 flex items-center gap-4">
-              <label className="label-caps" htmlFor="pdp-qty">
-                Qty
-              </label>
-              <input
-                id="pdp-qty"
-                type="number"
-                min={1}
-                max={99}
-                value={qty}
-                onChange={(e) =>
-                  setQty(Math.max(1, Number(e.target.value) || 1))
-                }
-                className="field-input w-20 text-center"
-              />
-            </div>
+            {canAdd ? (
+              <>
+                <div className="mt-8 flex items-center gap-4">
+                  <label className="label-caps" htmlFor="pdp-qty">
+                    Qty
+                  </label>
+                  <input
+                    id="pdp-qty"
+                    type="number"
+                    min={1}
+                    max={99}
+                    value={qty}
+                    onChange={(e) =>
+                      setQty(Math.max(1, Number(e.target.value) || 1))
+                    }
+                    className="field-input w-20 text-center"
+                  />
+                </div>
 
-            <button
-              type="button"
-              className="btn-primary mt-6 w-full"
-              onClick={() =>
-                addProduct({
-                  handle: product.handle,
-                  title: product.title,
-                  image: product.image,
-                  quantity: qty,
-                })
-              }
-            >
-              Add to cart
-              <span className="text-gold" aria-hidden>
-                ❦
-              </span>
-            </button>
+                <button
+                  type="button"
+                  className="btn-primary mt-6 w-full"
+                  disabled={busy}
+                  onClick={async () => {
+                    setCartError(null);
+                    setBusy(true);
+                    const res = await addProduct({
+                      handle: product.handle,
+                      title: product.title,
+                      image: product.image,
+                      quantity: qty,
+                      variantId: product.variantId,
+                    });
+                    setBusy(false);
+                    if (!res.ok) setCartError(res.error || "Could not add to cart.");
+                  }}
+                >
+                  {busy ? "Adding…" : "Add to cart"}
+                  <span className="text-gold" aria-hidden>
+                    ❦
+                  </span>
+                </button>
+                {cartError && (
+                  <p className="mt-3 text-sm text-cocoa" role="alert">
+                    {cartError}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="mt-8 text-sm leading-relaxed text-muted">
+                This piece isn’t available to add online yet. Contact us to order,
+                or check back when pricing is published.
+              </p>
+            )}
 
             <div className="mt-10 space-y-0 border-t border-[var(--line)]">
               {accordions.map((acc) => {

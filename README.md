@@ -2,18 +2,22 @@
 
 Premium ecommerce foundation for **Choccor** (owner **Courtney Foreman**, he/him) — handmade chocolates and natural juices. Agency: **Uptisement**.
 
-Amboras-style editorial brand homepage (cream linen paper, Cormorant/Outfit/IBM Plex Mono) plus a full static storefront: shop, PDPs, Build a Box, juices, story, contact, FAQ, client-side cart, and policy stubs. **Medusa v2** backend remains optional via seeded catalog fallback.
+Amboras-style editorial brand homepage (cream linen paper, Cormorant/Outfit/IBM Plex Mono) plus a full storefront: shop, PDPs, Build a Box, juices, story, contact, FAQ, Medusa cart, and Stripe checkout. Seeded catalog fallback when the publishable key is unset.
 
-**Live (GitHub Pages):** https://adil-044.github.io/choccor-store/
+**Production:** https://choccor.store (VPS + Caddy → `next start` on port 8000)  
+**API / Admin:** https://api.choccor.store · https://admin.choccor.store/app
+
+See `storefront/DEPLOY.md` for env vars and Medusa backend requirements.
 
 ## Stack
 
 | Layer | Tech |
 |---|---|
 | Storefront | Next.js 15 (App Router), TypeScript, Tailwind, GSAP, Lenis |
-| Backend | Medusa v2 (optional for local API / admin) |
-| Catalog | Seeded fallback in `storefront/src/lib/catalog.ts` when Medusa is offline |
-| Deploy | Static export → GitHub Pages (`NEXT_PUBLIC_BASE_PATH=/choccor-store`) |
+| Backend | Medusa v2.22.7 Store API |
+| Payments | Stripe Payment Element via Medusa (`pp_stripe_stripe`) |
+| Catalog | Live Medusa products (CAD) with seeded fallback |
+| Deploy | `next build && next start -p 8000` behind Caddy |
 
 ## Monorepo layout
 
@@ -24,39 +28,17 @@ docs/          Open questions & design references
 .github/       Pages deploy workflow
 ```
 
-## Storefront (no backend needed)
+## Storefront
 
 ```bash
 cd storefront
+cp .env.example .env.local   # set publishable + Stripe keys for live API
 npm install
-npm run dev          # http://127.0.0.1:43123
+npm run dev                  # http://127.0.0.1:8000
+npm run build && npm start   # production on :8000
 ```
 
-### Static export (local root)
-
-```bash
-cd storefront
-npm run build
-npx serve out -l 43210
-```
-
-### Static export for GitHub Pages (project subpath)
-
-```bash
-cd storefront
-npm run build:pages  # sets NEXT_PUBLIC_BASE_PATH=/choccor-store
-# Serve under the same subpath, e.g.:
-npx serve out -l 43210
-# then open http://127.0.0.1:43210/choccor-store/
-```
-
-Or:
-
-```bash
-NEXT_PUBLIC_BASE_PATH=/choccor-store npm run build
-```
-
-The build writes `out/.nojekyll` so GitHub Pages serves `_next` assets correctly.
+Without `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, pages use the seeded catalog fallback (all prices show **Price coming soon**).
 
 ## Backend (Medusa v2, optional)
 

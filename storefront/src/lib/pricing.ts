@@ -1,25 +1,46 @@
 /**
  * Customer-facing price helpers.
- * Flip `PRICES_CONFIRMED` (or set NEXT_PUBLIC_PRICES_CONFIRMED=true) once
- * Courtney publishes retail prices — then wire real amounts from Medusa/catalog.
+ * Never invent amounts — only format values Medusa already returned.
  */
 
-export const PRICES_CONFIRMED =
-  process.env.NEXT_PUBLIC_PRICES_CONFIRMED === "true";
-
-/** Shown on product tiles / PDPs while retail prices are unconfirmed. */
 export const PRICE_COMING_SOON_LABEL = "Price coming soon";
-
-/** Cart summary line while prices are unconfirmed. */
 export const CART_SUBTOTAL_LABEL = "Calculated at checkout";
 
-export function formatProductPrice(amount?: number | null): string {
-  if (!PRICES_CONFIRMED || amount == null) return PRICE_COMING_SOON_LABEL;
-  // Real formatting lands here when prices are confirmed.
-  return PRICE_COMING_SOON_LABEL;
+const money = new Intl.NumberFormat("en-CA", {
+  style: "currency",
+  currency: "CAD",
+});
+
+/**
+ * Format a Medusa amount. Medusa Store API v2 calculated prices are typically
+ * major units (dollars). If the value looks like minor units (>= 1000 and
+ * integer-ish with no decimals from API), callers should pass major units.
+ */
+export function formatCad(amount: number | null | undefined, currencyCode = "cad"): string {
+  if (amount == null || Number.isNaN(amount)) return PRICE_COMING_SOON_LABEL;
+  const code = (currencyCode || "cad").toUpperCase();
+  try {
+    return new Intl.NumberFormat("en-CA", {
+      style: "currency",
+      currency: code,
+    }).format(amount);
+  } catch {
+    return money.format(amount);
+  }
 }
 
-export function formatCartSubtotal(cents?: number | null): string {
-  if (!PRICES_CONFIRMED || cents == null) return CART_SUBTOTAL_LABEL;
-  return CART_SUBTOTAL_LABEL;
+export function formatProductPrice(
+  amount?: number | null,
+  currencyCode = "cad"
+): string {
+  if (amount == null) return PRICE_COMING_SOON_LABEL;
+  return formatCad(amount, currencyCode);
+}
+
+export function formatCartMoney(
+  amount?: number | null,
+  currencyCode = "cad"
+): string {
+  if (amount == null) return CART_SUBTOTAL_LABEL;
+  return formatCad(amount, currencyCode);
 }

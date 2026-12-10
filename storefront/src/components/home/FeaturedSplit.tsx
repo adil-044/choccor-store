@@ -104,44 +104,53 @@ export function FeaturedSplit({
 
             <div className="mt-8 hairline pt-6">
               <p className="font-display text-3xl text-charcoal">
-                {formatProductPrice()}
+                {formatProductPrice(product.priceAmount, product.currencyCode)}
               </p>
             </div>
 
-            <div className="mt-8 flex items-center gap-4">
-              <label className="label-caps" htmlFor="tray-qty">
-                Qty
-              </label>
-              <input
-                id="tray-qty"
-                type="number"
-                min={1}
-                max={99}
-                value={qty}
-                onChange={(e) =>
-                  setQty(Math.max(1, Number(e.target.value) || 1))
-                }
-                className="field-input w-20 text-center"
-              />
-            </div>
+            {product.canAddToCart ? (
+              <>
+                <div className="mt-8 flex items-center gap-4">
+                  <label className="label-caps" htmlFor="tray-qty">
+                    Qty
+                  </label>
+                  <input
+                    id="tray-qty"
+                    type="number"
+                    min={1}
+                    max={99}
+                    value={qty}
+                    onChange={(e) =>
+                      setQty(Math.max(1, Number(e.target.value) || 1))
+                    }
+                    className="field-input w-20 text-center"
+                  />
+                </div>
 
-            <button
-              type="button"
-              className="btn-primary mt-6 w-full"
-              onClick={() =>
-                addProduct({
-                  handle: product.handle,
-                  title: product.title,
-                  image: product.image,
-                  quantity: qty,
-                })
-              }
-            >
-              Add to cart
-              <span className="text-gold" aria-hidden>
-                ❦
-              </span>
-            </button>
+                <button
+                  type="button"
+                  className="btn-primary mt-6 w-full"
+                  onClick={() =>
+                    void addProduct({
+                      handle: product.handle,
+                      title: product.title,
+                      image: product.image,
+                      quantity: qty,
+                      variantId: product.variantId,
+                    })
+                  }
+                >
+                  Add to cart
+                  <span className="text-gold" aria-hidden>
+                    ❦
+                  </span>
+                </button>
+              </>
+            ) : (
+              <p className="mt-8 text-sm text-muted">
+                Price coming soon — contact us to order this tray.
+              </p>
+            )}
 
             <Link
               href={`/products/${product.handle}/`}

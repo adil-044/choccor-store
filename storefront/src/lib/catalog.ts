@@ -336,10 +336,9 @@ export function boxEligibleProducts() {
 
 export type ShopFilter = "all" | "chocolates" | "juices" | "trays";
 
-export function filterShopProducts<T extends ChoccorProduct>(
-  products: T[],
-  filter: ShopFilter
-): T[] {
+export function filterShopProducts<
+  T extends { category: ProductCategory; exampleOnly?: boolean },
+>(products: T[], filter: ShopFilter): T[] {
   switch (filter) {
     case "chocolates":
       return products.filter(
@@ -359,7 +358,9 @@ export function filterShopProducts<T extends ChoccorProduct>(
   }
 }
 
-export function collectionLabel(product: ChoccorProduct): string {
+export function collectionLabel(product: {
+  category: ProductCategory;
+}): string {
   switch (product.category) {
     case "juice":
       return "Natural juices";
