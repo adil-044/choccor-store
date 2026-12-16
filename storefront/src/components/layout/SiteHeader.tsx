@@ -147,9 +147,9 @@ export function SiteHeader({
               animate={
                 reduce || !cartBump
                   ? undefined
-                  : { scale: [1, 1.18, 0.94, 1.06, 1] }
+                  : { scale: [1, 1.28, 0.9, 1.12, 1] }
               }
-              transition={{ duration: 0.45, ease: "easeOut" }}
+              transition={{ duration: 0.55, ease: "easeOut" }}
               key={cartBump}
             >
               <IconCart />

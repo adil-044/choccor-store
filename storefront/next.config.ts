@@ -110,6 +110,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["gsap", "motion"],
+    // Cross-fade route swaps so main never flashes empty cream.
+    viewTransition: true,
   },
 };
 
