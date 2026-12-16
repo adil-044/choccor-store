@@ -11,17 +11,19 @@ import { JuicesBand } from "@/components/home/JuicesBand";
 import { NewsletterBand } from "@/components/home/NewsletterBand";
 import { ReviewsBand } from "@/components/home/ReviewsBand";
 import { StoryTeaser } from "@/components/home/StoryTeaser";
-import type { StorefrontProduct } from "@/lib/medusa";
+import type { HomepageCategoryTile, StorefrontProduct } from "@/lib/medusa";
 
 export function HomeExperience({
   featured,
   juices,
   tray,
+  categoryTiles,
   source,
 }: {
   featured: StorefrontProduct[];
   juices: StorefrontProduct[];
   tray: StorefrontProduct[];
+  categoryTiles: HomepageCategoryTile[];
   source: "medusa" | "fallback";
 }) {
   const trayProduct = tray[0];
@@ -47,7 +49,7 @@ export function HomeExperience({
       )}
       <BrandHero />
       <HomeTestimonialBand />
-      <CategoryTiles />
+      <CategoryTiles tiles={categoryTiles} />
       <Bestsellers products={bestsellers} />
       {trayProduct && <FeaturedSplit product={trayProduct} gallery={gallery} />}
       <JuicesBand products={juices} />

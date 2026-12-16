@@ -18,6 +18,11 @@ export {
 } from "./medusa/categories";
 
 export {
+  getHomepageCategoryTiles,
+  type HomepageCategoryTile,
+} from "./medusa/categoryTiles";
+
+export {
   medusa,
   hasPublishableKey,
   hasStripeKey,

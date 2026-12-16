@@ -155,6 +155,16 @@ body {
   }
 }
 
+/* Homepage category rail — hide scrollbars, keep swipe + keyboard */
+.category-rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.category-rail::-webkit-scrollbar {
+  display: none;
+}
+
 /* Soft paper grain — very subtle */
 .paper-grain {
   position: relative;
