@@ -11,7 +11,7 @@ export function CocoaSweep() {
       className="pointer-events-none absolute inset-0 z-[2] overflow-hidden"
       aria-hidden
     >
-      <div className="cocoa-sweep absolute -inset-y-16 -left-1/2 w-[55%] skew-x-[-18deg] bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
+      <div className="cocoa-sweep absolute -inset-y-20 -left-1/2 w-[65%] skew-x-[-16deg] bg-gradient-to-r from-transparent via-[rgba(176,138,79,0.55)] to-transparent mix-blend-soft-light" />
     </div>
   );
 }

@@ -18,6 +18,9 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       touchMultiplier: 1.1,
     });
 
+    // Expose for demos / ScrollTrigger-driven recording scripts.
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+
     lenis.on("scroll", ScrollTrigger.update);
 
     const ticker = (time: number) => {
@@ -28,6 +31,8 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
 
     return () => {
       gsap.ticker.remove(ticker);
+      const w = window as unknown as { __lenis?: Lenis };
+      if (w.__lenis === lenis) delete w.__lenis;
       lenis.destroy();
     };
   }, []);

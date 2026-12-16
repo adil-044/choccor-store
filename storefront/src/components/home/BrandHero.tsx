@@ -129,8 +129,8 @@ export function BrandHero() {
         </div>
 
         <div className="relative overflow-hidden bg-cream-deep px-4 pb-8 pt-2 sm:px-6 sm:py-10 lg:min-h-full lg:px-8 lg:py-12">
-          <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden>
-            <div className="cocoa-sweep absolute -inset-y-16 -left-1/2 w-[60%] skew-x-[-18deg] bg-gradient-to-r from-transparent via-gold/35 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 z-[2]" aria-hidden>
+            <div className="cocoa-sweep absolute -inset-y-20 -left-1/2 w-[70%] skew-x-[-16deg] bg-gradient-to-r from-transparent via-[rgba(176,138,79,0.5)] to-transparent mix-blend-soft-light" />
           </div>
           <div
             className="relative z-[1] mx-auto flex w-full max-w-md items-center justify-center lg:max-w-lg lg:min-h-full"
