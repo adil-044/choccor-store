@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { m, useReducedMotion } from "motion/react";
 import {
   useCallback,
   useEffect,
@@ -31,6 +32,7 @@ export function CategoryTiles({ tiles }: { tiles: HomepageCategoryTile[] }) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
+  const reduce = useReducedMotion();
 
   const updateAffordance = useCallback(() => {
     const el = scrollerRef.current;
@@ -137,40 +139,50 @@ export function CategoryTiles({ tiles }: { tiles: HomepageCategoryTile[] }) {
           className="category-rail -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cream sm:-mx-8 sm:px-8 lg:-mx-12 lg:gap-5 lg:px-12"
         >
           {tiles.map((tile) => (
-            <Link
+            <m.div
               key={tile.handle}
-              href={tile.href}
               data-reveal
               data-category-card
-              className="group relative aspect-[4/5] w-[min(78vw,18.5rem)] shrink-0 snap-start overflow-hidden bg-cream-deep/40 focus-ring sm:w-[min(42vw,20rem)] lg:w-[min(28vw,22rem)]"
+              className="w-[min(78vw,18.5rem)] shrink-0 snap-start sm:w-[min(42vw,20rem)] lg:w-[min(28vw,22rem)]"
+              whileHover={
+                reduce
+                  ? undefined
+                  : { y: -6, rotateX: 2, rotateY: -2, transition: { duration: 0.35 } }
+              }
+              style={{ transformPerspective: 800 }}
             >
-              {tile.image && !tile.typographic ? (
-                <Image
-                  src={tile.image}
-                  alt={tile.imageAlt}
-                  fill
-                  sizes="(max-width: 640px) 78vw, (max-width: 1024px) 42vw, 22rem"
-                  className="object-cover transition duration-700 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                />
-              ) : (
+              <Link
+                href={tile.href}
+                className="group relative block aspect-[4/5] overflow-hidden bg-cream-deep/40 focus-ring"
+              >
+                {tile.image && !tile.typographic ? (
+                  <Image
+                    src={tile.image}
+                    alt={tile.imageAlt}
+                    fill
+                    sizes="(max-width: 640px) 78vw, (max-width: 1024px) 42vw, 22rem"
+                    className="object-cover transition duration-700 group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  />
+                ) : (
+                  <div
+                    className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(176,138,79,0.22),transparent_55%),linear-gradient(160deg,var(--cream-soft),var(--cream-deep))]"
+                    aria-hidden
+                  />
+                )}
                 <div
-                  className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(176,138,79,0.22),transparent_55%),linear-gradient(160deg,var(--cream-soft),var(--cream-deep))]"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-cocoa/90 via-cocoa/45 to-transparent"
                   aria-hidden
                 />
-              )}
-              <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-cocoa/90 via-cocoa/45 to-transparent"
-                aria-hidden
-              />
-              <div className="absolute inset-x-0 bottom-0 p-5 text-cream sm:p-6">
-                <p className="font-display text-3xl tracking-tight drop-shadow-sm">
-                  {tile.label}
-                </p>
-                <p className="mt-1 text-sm text-cream/95 drop-shadow-sm">
-                  {tile.copy}
-                </p>
-              </div>
-            </Link>
+                <div className="absolute inset-x-0 bottom-0 p-5 text-cream sm:p-6">
+                  <p className="font-display text-3xl tracking-tight drop-shadow-sm">
+                    {tile.label}
+                  </p>
+                  <p className="mt-1 text-sm text-cream/95 drop-shadow-sm">
+                    {tile.copy}
+                  </p>
+                </div>
+              </Link>
+            </m.div>
           ))}
         </div>
       </div>

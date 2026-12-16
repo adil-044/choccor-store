@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { m, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { useSoftReveal } from "@/components/motion/useSoftReveal";
@@ -47,6 +48,13 @@ export function FundraiserExperience({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const stripeReady = hasStripeKey();
+  const reduce = useReducedMotion();
+  const amountProgress =
+    (amount - FUNDRAISER_CONFIG.minimumAmountCad) /
+    Math.max(
+      1,
+      FUNDRAISER_CONFIG.sliderMaxCad - FUNDRAISER_CONFIG.minimumAmountCad
+    );
 
   const canChooseGift = giftUnlocked(amount) && gifts.length > 0;
   const selectedGift = useMemo(
@@ -153,18 +161,25 @@ export function FundraiserExperience({
                 </label>
                 <div className="mt-3 flex items-center gap-3">
                   <span className="font-display text-3xl text-cocoa">CA$</span>
-                  <input
-                    id="fundraiser-amount"
-                    type="number"
-                    inputMode="decimal"
-                    min={FUNDRAISER_CONFIG.minimumAmountCad}
-                    max={FUNDRAISER_CONFIG.sliderMaxCad}
-                    step="1"
-                    value={amountInput}
-                    onChange={(e) => setAmountInput(e.target.value)}
-                    onBlur={() => applyAmount(Number(amountInput))}
-                    className="field-input max-w-[12rem] font-display text-3xl"
-                  />
+                  <m.div
+                    key={amount}
+                    initial={reduce ? false : { y: 6, scale: 0.98 }}
+                    animate={{ y: 0, scale: 1 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                  >
+                    <input
+                      id="fundraiser-amount"
+                      type="number"
+                      inputMode="decimal"
+                      min={FUNDRAISER_CONFIG.minimumAmountCad}
+                      max={FUNDRAISER_CONFIG.sliderMaxCad}
+                      step="1"
+                      value={amountInput}
+                      onChange={(e) => setAmountInput(e.target.value)}
+                      onBlur={() => applyAmount(Number(amountInput))}
+                      className="field-input max-w-[12rem] font-display text-3xl tabular-nums"
+                    />
+                  </m.div>
                 </div>
               </div>
 
@@ -185,6 +200,17 @@ export function FundraiserExperience({
                   onChange={(e) => applyAmount(Number(e.target.value))}
                   className="mt-4 w-full accent-[var(--cocoa-mid)]"
                 />
+                {/* Visual of the supporter's chosen amount only — not a campaign goal. */}
+                <div
+                  className="mt-3 h-1 overflow-hidden rounded-full bg-cream-deep"
+                  aria-hidden
+                >
+                  <m.div
+                    className="h-full origin-left bg-gold/80"
+                    animate={{ scaleX: Math.min(1, Math.max(0, amountProgress)) }}
+                    transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                  />
+                </div>
                 <div className="mt-2 flex justify-between text-[11px] tracking-wide text-muted">
                   <span>CA${FUNDRAISER_CONFIG.minimumAmountCad}</span>
                   <span>CA${FUNDRAISER_CONFIG.sliderMaxCad}</span>
@@ -195,15 +221,18 @@ export function FundraiserExperience({
                 <p className="label-caps text-muted">Quick picks</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {FUNDRAISER_CONFIG.quickPicksCad.map((chip) => (
-                    <button
+                    <m.button
                       key={chip}
                       type="button"
                       data-active={amount === chip}
                       className="option-card !rounded-md !px-3 !py-2 text-[11px] uppercase tracking-[0.16em]"
                       onClick={() => applyAmount(chip)}
+                      whileTap={reduce ? undefined : { scale: 0.94 }}
+                      whileHover={reduce ? undefined : { y: -2 }}
+                      transition={{ type: "spring", stiffness: 500, damping: 28 }}
                     >
                       CA${chip}
-                    </button>
+                    </m.button>
                   ))}
                 </div>
               </div>

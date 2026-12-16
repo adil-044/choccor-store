@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, LayoutGroup, m, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { ProductTile } from "@/components/ui/ProductTile";
 import type { StoreCategory } from "@/lib/medusa";
@@ -22,6 +23,7 @@ export function ShopExperience({
 }) {
   const [filter, setFilter] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("featured");
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     setFilter(categoryFromSearch());
@@ -68,21 +70,35 @@ export function ShopExperience({
         </p>
 
         <div className="mt-10 flex flex-col gap-4 border-y border-[var(--line)] py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Category">
-            {tabs.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                role="tab"
-                aria-selected={filter === f.id}
-                data-active={filter === f.id}
-                className="option-card !rounded-md !px-3 !py-2 text-[11px] uppercase tracking-[0.16em]"
-                onClick={() => selectFilter(f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+          <LayoutGroup id="shop-filters">
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Category">
+              {tabs.map((f) => {
+                const active = filter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className="relative option-card !rounded-md !px-3 !py-2 text-[11px] uppercase tracking-[0.16em]"
+                    onClick={() => selectFilter(f.id)}
+                  >
+                    {active && !reduce && (
+                      <m.span
+                        layoutId="shop-filter-pill"
+                        className="absolute inset-0 rounded-md border border-accent bg-cream shadow-[inset_0_0_0_1px_var(--accent)]"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                    {active && reduce && (
+                      <span className="absolute inset-0 rounded-md border border-accent bg-cream shadow-[inset_0_0_0_1px_var(--accent)]" />
+                    )}
+                    <span className="relative z-[1]">{f.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
           <label className="flex items-center gap-3 text-sm text-muted">
             <span className="label-caps !normal-case tracking-[0.12em]">Sort</span>
             <select
@@ -106,11 +122,20 @@ export function ShopExperience({
             Nothing in this category yet. Browse all products, or check back soon.
           </p>
         ) : (
-          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6">
-            {visible.map((product, i) => (
-              <ProductTile key={product.id} product={product} priority={i < 4} />
-            ))}
-          </div>
+          <m.div
+            layout={!reduce}
+            className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6"
+          >
+            <AnimatePresence mode="popLayout">
+              {visible.map((product, i) => (
+                <ProductTile
+                  key={`${filter}-${product.id}`}
+                  product={product}
+                  priority={i < 4}
+                />
+              ))}
+            </AnimatePresence>
+          </m.div>
         )}
       </div>
     </div>

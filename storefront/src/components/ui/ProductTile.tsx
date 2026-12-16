@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { m, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import type { StorefrontProduct } from "@/lib/medusa";
@@ -12,7 +13,6 @@ export function ProductTile({
   product,
   priority = false,
   showQuickAdd = true,
-  /** Hide subtitle so equal-height rows stay aligned (bestsellers). */
   compactMeta = false,
 }: {
   product: StorefrontProduct;
@@ -22,10 +22,20 @@ export function ProductTile({
 }) {
   const { addProduct } = useCart();
   const [busy, setBusy] = useState(false);
+  const reduce = useReducedMotion();
   const canAdd = showQuickAdd && !product.exampleOnly && product.canAddToCart;
 
   return (
-    <article data-reveal className="group flex h-full flex-col">
+    <m.article
+      layout={!reduce}
+      data-reveal
+      data-reveal-item
+      className="group flex h-full flex-col"
+      initial={reduce ? false : { opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reduce ? undefined : { opacity: 0, y: 10 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+    >
       <Link
         href={`/products/${product.handle}/`}
         className="relative aspect-square w-full overflow-hidden bg-cream-deep/40 focus-ring"
@@ -35,9 +45,17 @@ export function ProductTile({
           alt={product.imageAlt}
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
+          className="object-cover transition duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           priority={priority}
+          data-parallax-shot
         />
+        {canAdd && (
+          <span className="pointer-events-none absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 md:block">
+            <span className="inline-block rounded-sm bg-cream/95 px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-charcoal shadow-sm">
+              Quick view
+            </span>
+          </span>
+        )}
       </Link>
       <div className="mt-4 flex min-h-0 flex-1 flex-col">
         <p className="label-caps text-[10px]">{collectionLabel(product)}</p>
@@ -62,7 +80,7 @@ export function ProductTile({
             <button
               type="button"
               disabled={busy}
-              className="text-[11px] uppercase tracking-[0.16em] text-accent underline-offset-4 transition hover:underline focus-ring rounded-sm disabled:opacity-50"
+              className="translate-y-1 text-[11px] uppercase tracking-[0.16em] text-accent underline-offset-4 opacity-0 transition duration-300 hover:underline focus-ring rounded-sm group-hover:translate-y-0 group-hover:opacity-100 disabled:opacity-50 motion-reduce:translate-y-0 motion-reduce:opacity-100"
               onClick={async () => {
                 setBusy(true);
                 await addProduct({
@@ -74,11 +92,11 @@ export function ProductTile({
                 setBusy(false);
               }}
             >
-              Add
+              {busy ? "…" : "Add"}
             </button>
           ) : null}
         </div>
       </div>
-    </article>
+    </m.article>
   );
 }

@@ -40,4 +40,6 @@ jobs:
           # Empty key → seeded catalog fallback during CI
           NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ""
           NEXT_PUBLIC_STRIPE_KEY: ""
+          # Skew protection — stale tabs reload after deploy
+          GIT_SHA: ${{ github.sha }}
         run: npm run build

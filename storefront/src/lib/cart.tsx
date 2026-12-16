@@ -38,6 +38,8 @@ type CartContextValue = {
   pending: boolean;
   itemCount: number;
   drawerOpen: boolean;
+  /** Increments on each successful add — drives cart icon bump. */
+  cartBump: number;
   openDrawer: () => void;
   closeDrawer: () => void;
   toggleDrawer: () => void;
@@ -80,6 +82,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartDTO | null>(null);
   const [ready, setReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [cartBump, setCartBump] = useState(0);
   const [pending, startTransition] = useTransition();
 
   const refresh = useCallback(async () => {
@@ -122,6 +125,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const result = await addToCartAction(item.variantId, item.quantity ?? 1);
       if (!result.ok) return result;
       await refresh();
+      setCartBump((n) => n + 1);
       setDrawerOpen(true);
       return { ok: true };
     },
@@ -169,6 +173,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       pending,
       itemCount,
       drawerOpen,
+      cartBump,
       openDrawer: () => setDrawerOpen(true),
       closeDrawer: () => setDrawerOpen(false),
       toggleDrawer: () => setDrawerOpen((v) => !v),
@@ -185,6 +190,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       pending,
       itemCount,
       drawerOpen,
+      cartBump,
       refresh,
       addProduct,
       setQuantity,
