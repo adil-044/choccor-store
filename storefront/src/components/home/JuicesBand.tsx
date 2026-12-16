@@ -25,8 +25,8 @@ export function JuicesBand({ products }: { products: StorefrontProduct[] }) {
           </p>
         </div>
         <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6">
-          {products.map((product, i) => (
-            <ProductTile key={product.id} product={product} priority={i < 2} />
+          {products.map((product) => (
+            <ProductTile key={product.id} product={product} />
           ))}
         </div>
         <div data-reveal>
