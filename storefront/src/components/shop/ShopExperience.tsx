@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ProductTile } from "@/components/ui/ProductTile";
 import type { StoreCategory } from "@/lib/medusa";
 import type { StorefrontProduct } from "@/lib/medusa";
@@ -22,6 +29,9 @@ export function ShopExperience({
 }) {
   const [filter, setFilter] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("featured");
+  const reduce = useReducedMotion();
+  const tablistRef = useRef<HTMLDivElement | null>(null);
+  const [pill, setPill] = useState({ x: 0, y: 0, w: 0, h: 0, ready: false });
 
   useEffect(() => {
     setFilter(categoryFromSearch());
@@ -48,6 +58,32 @@ export function ShopExperience({
     return sorted;
   }, [products, filter, sort]);
 
+  const measurePill = () => {
+    const root = tablistRef.current;
+    if (!root) return;
+    const activeBtn = root.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!activeBtn) return;
+    const rootBox = root.getBoundingClientRect();
+    const box = activeBtn.getBoundingClientRect();
+    setPill({
+      x: box.left - rootBox.left + root.scrollLeft,
+      y: box.top - rootBox.top,
+      w: box.width,
+      h: box.height,
+      ready: true,
+    });
+  };
+
+  useLayoutEffect(() => {
+    measurePill();
+  }, [filter, tabs]);
+
+  useEffect(() => {
+    const onResize = () => measurePill();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [filter, tabs]);
+
   function selectFilter(next: string) {
     setFilter(next);
     const url = new URL(window.location.href);
@@ -68,20 +104,52 @@ export function ShopExperience({
         </p>
 
         <div className="mt-10 flex flex-col gap-4 border-y border-[var(--line)] py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Category">
-            {tabs.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                role="tab"
-                aria-selected={filter === f.id}
-                data-active={filter === f.id}
-                className="option-card !rounded-md !px-3 !py-2 text-[11px] uppercase tracking-[0.16em]"
-                onClick={() => selectFilter(f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div
+            ref={tablistRef}
+            className="relative flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Category"
+          >
+            {pill.ready && !reduce && (
+              <m.span
+                aria-hidden
+                className="pointer-events-none absolute rounded-md border border-accent bg-cream shadow-[inset_0_0_0_1px_var(--accent)]"
+                initial={false}
+                animate={{
+                  x: pill.x,
+                  y: pill.y,
+                  width: pill.w,
+                  height: pill.h,
+                }}
+                transition={{ type: "spring", stiffness: 380, damping: 32 }}
+              />
+            )}
+            {pill.ready && reduce && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute rounded-md border border-accent bg-cream shadow-[inset_0_0_0_1px_var(--accent)]"
+                style={{
+                  transform: `translate(${pill.x}px, ${pill.y}px)`,
+                  width: pill.w,
+                  height: pill.h,
+                }}
+              />
+            )}
+            {tabs.map((f) => {
+              const active = filter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className="relative z-[1] option-card !rounded-md !px-3 !py-2 text-[11px] uppercase tracking-[0.16em]"
+                  onClick={() => selectFilter(f.id)}
+                >
+                  <span className="relative z-[1]">{f.label}</span>
+                </button>
+              );
+            })}
           </div>
           <label className="flex items-center gap-3 text-sm text-muted">
             <span className="label-caps !normal-case tracking-[0.12em]">Sort</span>
@@ -101,16 +169,22 @@ export function ShopExperience({
           {visible.length} product{visible.length === 1 ? "" : "s"}
         </p>
 
-        {visible.length === 0 ? (
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6">
+          {/* sync = enter/exit together so the grid never goes fully empty cream */}
+          <AnimatePresence initial={false}>
+            {visible.map((product, i) => (
+              <ProductTile
+                key={product.id}
+                product={product}
+                priority={i < 4}
+              />
+            ))}
+          </AnimatePresence>
+        </div>
+        {visible.length === 0 && (
           <p className="mt-10 max-w-md text-sm leading-relaxed text-muted">
             Nothing in this category yet. Browse all products, or check back soon.
           </p>
-        ) : (
-          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6">
-            {visible.map((product, i) => (
-              <ProductTile key={product.id} product={product} priority={i < 4} />
-            ))}
-          </div>
         )}
       </div>
     </div>

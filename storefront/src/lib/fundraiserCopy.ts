@@ -11,8 +11,9 @@ export const TEAM_TESTIMONIAL = {
 
 /** Gift-box hero asset — share icon removed; full banner tagline intact. */
 export const GIFT_BOX_HERO = {
-  src: "/home/gift-box.webp",
-  width: 1008,
-  height: 1489,
+  // Prefer the sm webp for LCP; display size is well under the full 360KB asset.
+  src: "/home/gift-box-sm.webp",
+  width: 504,
+  height: 745,
   alt: "Choccor chocolate gift box with CHOCCOR tag and ribbon",
 } as const;

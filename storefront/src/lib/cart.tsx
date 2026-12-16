@@ -10,6 +10,7 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
+import { DEMO_PRICES_CAD, isDemoVariantId } from "@/lib/demoCart";
 import {
   addToCart as addToCartAction,
   removeLineItem,
@@ -38,6 +39,8 @@ type CartContextValue = {
   pending: boolean;
   itemCount: number;
   drawerOpen: boolean;
+  /** Increments on each successful add — drives cart icon bump. */
+  cartBump: number;
   openDrawer: () => void;
   closeDrawer: () => void;
   toggleDrawer: () => void;
@@ -80,6 +83,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartDTO | null>(null);
   const [ready, setReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [cartBump, setCartBump] = useState(0);
   const [pending, startTransition] = useTransition();
 
   const refresh = useCallback(async () => {
@@ -119,9 +123,56 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (!item.variantId) {
         return { ok: false, error: "Price coming soon — this item can’t be added yet." };
       }
+
+      // Local demo cart (no Medusa key) — still drives bump + drawer for motion demos.
+      if (isDemoVariantId(item.variantId)) {
+        const qty = item.quantity ?? 1;
+        const unit = DEMO_PRICES_CAD[item.handle] ?? null;
+        setCart((prev) => {
+          const lines = [...(prev?.items || [])];
+          const existing = lines.findIndex((l) => l.variant_id === item.variantId);
+          if (existing >= 0) {
+            lines[existing] = {
+              ...lines[existing],
+              quantity: lines[existing].quantity + qty,
+            };
+          } else {
+            lines.push({
+              id: `demo_line_${item.variantId}`,
+              title: item.title,
+              thumbnail: item.image,
+              quantity: qty,
+              unit_price: unit,
+              variant_id: item.variantId,
+              product_handle: item.handle,
+              product: { handle: item.handle, thumbnail: item.image },
+            });
+          }
+          const item_subtotal = lines.reduce(
+            (sum, l) => sum + (l.unit_price || 0) * l.quantity,
+            0
+          );
+          return {
+            id: prev?.id || "demo_cart",
+            currency_code: "cad",
+            item_subtotal,
+            subtotal: item_subtotal,
+            total: item_subtotal,
+            items: lines,
+          };
+        });
+        setCartBump((n) => n + 1);
+        // Hold the drawer so the header cart bump is on-screen first.
+        await new Promise((r) => window.setTimeout(r, 650));
+        setDrawerOpen(true);
+        return { ok: true };
+      }
+
       const result = await addToCartAction(item.variantId, item.quantity ?? 1);
       if (!result.ok) return result;
       await refresh();
+      setCartBump((n) => n + 1);
+      await new Promise((r) => window.setTimeout(r, 650));
       setDrawerOpen(true);
       return { ok: true };
     },
@@ -130,6 +181,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const setQuantity = useCallback(
     async (id: string, quantity: number) => {
+      if (id.startsWith("demo_line_")) {
+        setCart((prev) => {
+          if (!prev?.items) return prev;
+          const items =
+            quantity <= 0
+              ? prev.items.filter((l) => l.id !== id)
+              : prev.items.map((l) =>
+                  l.id === id ? { ...l, quantity } : l
+                );
+          const item_subtotal = items.reduce(
+            (sum, l) => sum + (l.unit_price || 0) * l.quantity,
+            0
+          );
+          return {
+            ...prev,
+            items,
+            item_subtotal,
+            subtotal: item_subtotal,
+            total: item_subtotal,
+          };
+        });
+        return;
+      }
       startTransition(() => {
         void (async () => {
           await updateLineItem(id, quantity);
@@ -142,6 +216,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const removeLine = useCallback(
     async (id: string) => {
+      if (id.startsWith("demo_line_")) {
+        setCart((prev) => {
+          if (!prev?.items) return prev;
+          const items = prev.items.filter((l) => l.id !== id);
+          const item_subtotal = items.reduce(
+            (sum, l) => sum + (l.unit_price || 0) * l.quantity,
+            0
+          );
+          return {
+            ...prev,
+            items,
+            item_subtotal,
+            subtotal: item_subtotal,
+            total: item_subtotal,
+          };
+        });
+        return;
+      }
       startTransition(() => {
         void (async () => {
           await removeLineItem(id);
@@ -169,6 +261,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       pending,
       itemCount,
       drawerOpen,
+      cartBump,
       openDrawer: () => setDrawerOpen(true),
       closeDrawer: () => setDrawerOpen(false),
       toggleDrawer: () => setDrawerOpen((v) => !v),
@@ -185,6 +278,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       pending,
       itemCount,
       drawerOpen,
+      cartBump,
       refresh,
       addProduct,
       setQuantity,

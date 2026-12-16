@@ -5,6 +5,11 @@ import {
   featuredProducts,
   productsBySection,
 } from "@/lib/catalog";
+import {
+  DEMO_CART_ENABLED,
+  demoPriceForHandle,
+  demoVariantId,
+} from "@/lib/demoCart";
 import { withBasePath } from "@/lib/paths";
 import {
   categoryLabelFromHandle,
@@ -200,6 +205,11 @@ function asFallback(product: ChoccorProduct): StorefrontProduct {
   void _pp;
   void _pl;
   const categoryHandle = localCategoryHandle(product);
+  const demoPrice =
+    DEMO_CART_ENABLED && !hasPublishableKey()
+      ? demoPriceForHandle(product.handle)
+      : null;
+  const useDemo = demoPrice != null;
   return {
     ...rest,
     image: withBasePath(product.image),
@@ -210,10 +220,10 @@ function asFallback(product: ChoccorProduct): StorefrontProduct {
     categoryHandle,
     categoryName: categoryLabelFromHandle(categoryHandle),
     source: "fallback",
-    variantId: null,
-    priceAmount: null,
+    variantId: useDemo ? demoVariantId(product.handle) : null,
+    priceAmount: useDemo ? demoPrice : null,
     currencyCode: "cad",
-    canAddToCart: false,
+    canAddToCart: useDemo,
   };
 }
 

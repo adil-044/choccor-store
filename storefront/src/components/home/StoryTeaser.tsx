@@ -2,12 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSoftReveal } from "@/components/motion/useSoftReveal";
+import { useGsapReveal } from "@/components/motion/useGsapReveal";
 import { BRAND } from "@/lib/catalog";
 import { withBasePath } from "@/lib/paths";
 
 export function StoryTeaser() {
-  const ref = useSoftReveal<HTMLElement>();
+  const ref = useGsapReveal<HTMLElement>({
+    childSelector: "[data-reveal]",
+    stagger: 0.12,
+    y: 36,
+  });
   // First-person bio — Courtney's words; excerpt only.
   const excerpt = BRAND.about.slice(0, 280).trimEnd() + "…";
 
@@ -28,6 +32,7 @@ export function StoryTeaser() {
             fill
             sizes="(max-width: 1024px) 100vw, 40vw"
             className="object-cover"
+            data-parallax-shot
           />
         </div>
         <div className="lg:col-span-7" data-reveal>
