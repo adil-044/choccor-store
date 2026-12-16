@@ -162,8 +162,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
           };
         });
         setCartBump((n) => n + 1);
-        // Brief beat so the header cart bump reads before the drawer covers focus.
-        await new Promise((r) => window.setTimeout(r, 280));
+        // Hold the drawer so the header cart bump is on-screen first.
+        await new Promise((r) => window.setTimeout(r, 650));
         setDrawerOpen(true);
         return { ok: true };
       }
@@ -172,7 +172,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (!result.ok) return result;
       await refresh();
       setCartBump((n) => n + 1);
-      await new Promise((r) => window.setTimeout(r, 280));
+      await new Promise((r) => window.setTimeout(r, 650));
       setDrawerOpen(true);
       return { ok: true };
     },
