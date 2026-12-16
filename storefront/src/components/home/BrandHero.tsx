@@ -20,9 +20,14 @@ export function BrandHero() {
   useEffect(() => {
     const el = root.current;
     if (!el || prefersReducedMotion()) return;
-    const gsap = ensureGsap();
 
-    const ctx = gsap.context(() => {
+    // Defer GSAP word-split until after LCP so the headline/image can paint first.
+    let cancelled = false;
+    let ctx: { revert: () => void } | null = null;
+    const run = () => {
+      if (cancelled || !root.current) return;
+      const gsap = ensureGsap();
+      ctx = gsap.context(() => {
       const headline = el.querySelector("[data-hero-headline]");
       if (headline) {
         const text = headline.textContent || "";
@@ -78,9 +83,23 @@ export function BrandHero() {
           },
         });
       }
-    }, el);
+      }, el);
+    };
 
-    return () => ctx.revert();
+    const start = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(run, { timeout: 900 });
+      } else {
+        window.setTimeout(run, 200);
+      }
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (
