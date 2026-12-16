@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, IBM_Plex_Mono, Outfit } from "next/font/google";
+import "@fontsource/cormorant-garamond/400.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/outfit/400.css";
+import "@fontsource/outfit/500.css";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -7,27 +11,6 @@ import { AppProviders } from "@/components/providers/AppProviders";
 import { listStoreCategories } from "@/lib/medusa";
 import { absoluteUrl, SITE } from "@/lib/site";
 import "./globals.css";
-
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const body = Outfit({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(absoluteUrl("/")),
@@ -55,8 +38,17 @@ export default async function RootLayout({
   const categories = await listStoreCategories();
 
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
-      <body className="antialiased">
+    <html lang="en">
+      <body
+        className="antialiased"
+        style={{
+          ["--font-display" as string]:
+            '"Cormorant Garamond", ui-serif, Georgia, serif',
+          ["--font-body" as string]: '"Outfit", ui-sans-serif, sans-serif',
+          ["--font-mono" as string]:
+            '"IBM Plex Mono", ui-monospace, monospace',
+        }}
+      >
         <AppProviders>
           <SmoothScroll>
             <div className="paper-grain min-h-screen bg-cream">
