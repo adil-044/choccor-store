@@ -34,20 +34,15 @@ export const SITE = {
   },
 } as const;
 
-export const BOX_SIZE = 9;
-
 export const NAV_PRIMARY = [
   { href: "/shop/", label: "Shop" },
-  { href: "/build-a-box/", label: "Build a Box" },
-  { href: "/juices/", label: "Juices" },
+  { href: "/fundraiser/", label: "Fundraiser" },
   { href: "/our-story/", label: "Our Story" },
 ] as const;
 
 export const NAV_FOOTER = [
-  { href: "/shop/", label: "Shop chocolates" },
-  { href: "/build-a-box/", label: "Build a box" },
-  { href: "/juices/", label: "Natural juices" },
-  { href: "/apparel/", label: "Apparel" },
+  { href: "/shop/", label: "Shop" },
+  { href: "/shop/?category=lifestyle", label: "Lifestyle" },
   { href: "/fundraiser/", label: "Fundraiser" },
   { href: "/our-story/", label: "Our story" },
   { href: "/faq/", label: "FAQ" },

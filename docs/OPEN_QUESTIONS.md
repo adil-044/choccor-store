@@ -13,13 +13,10 @@ Internal notes belong here — not on customer-facing pages.
 ## Product names & photos
 
 - [ ] Confirm whether `mint-chocolate` retail name is **Chocormint** or something else.
-- [ ] Confirm product names for the two Build Your Own Bar photos:
-  - `build-your-own-bar-milk` — currently shown as **Build Your Own Bar** example only
-  - `build-your-own-bar-half-and-half` — currently shown as **Build Your Own Bar** example only
+- [x] Build Your Own Bar / Build a Box removed from the storefront (redirects to `/shop`).
 - [x] Real cream-studio mockup PNGs wired into `storefront/public/products/` as WebP.
 - [ ] Confirm full wholesale order-form product list (15 SKUs) and which appear on the retail homepage.
 - [ ] `/public/hero-products.webp` is a pre-composited mock with translucent overlays — **do not use as a clean hero background**. Homepage hero uses `/products/chocolate-tray.webp` in a split layout instead.
-- [ ] BYOB banner assets (`hero-byob.webp`, `reference/byob-banner-full.webp`) contain typography — always `object-contain` (or use product photos) so lettering is never cropped.
 
 ## Ingredients
 
@@ -46,7 +43,7 @@ Still needed:
 
 ## Copy & merchandising
 
-- [ ] Confirm Build a Box rules (box of 9) and any BYOB customization options/pricing
+- [ ] Confirm fundraiser minimum amount (CAD) and any gift unlock thresholds
 - [ ] Confirm juice product descriptions beyond the names Berry Rush, Avocado Boost, Peanut Punch
 - [ ] Confirm whether additional juices (e.g. Natural Juice Refresher from existing packaging) should appear
 - [ ] Confirm which customer reviews beyond Kathleen & Rose may be published

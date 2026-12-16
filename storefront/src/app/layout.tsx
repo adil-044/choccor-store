@@ -12,6 +12,7 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { AppProviders } from "@/components/providers/AppProviders";
+import { listStoreCategories } from "@/lib/medusa";
 import { absoluteUrl, SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -33,11 +34,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const categories = await listStoreCategories();
+
   return (
     <html lang="en">
       <body
@@ -53,7 +56,7 @@ export default function RootLayout({
         <AppProviders>
           <SmoothScroll>
             <div className="paper-grain min-h-screen bg-cream">
-              <SiteHeader />
+              <SiteHeader categories={categories} />
               <main id="main">{children}</main>
               <SiteFooter />
             </div>

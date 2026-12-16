@@ -15,7 +15,7 @@ export default function ContactPage() {
         <p className="eyebrow">Studio</p>
         <h1 className="display-lg mt-3">Contact</h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-          Reach out about orders, trays, Build a Box, or the fundraiser.
+          Reach out about orders, trays, lifestyle gifts, or the fundraiser.
         </p>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-12">

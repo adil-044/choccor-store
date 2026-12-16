@@ -5,11 +5,22 @@
 export {
   getHomepageProducts,
   getCatalogProducts,
+  getProductsByCategoryHandle,
   getStorefrontProduct,
   listProductHandles,
   withLocalAssetPaths,
   type StorefrontProduct,
 } from "./medusa/products";
+
+export {
+  listStoreCategories,
+  type StoreCategory,
+} from "./medusa/categories";
+
+export {
+  getHomepageCategoryTiles,
+  type HomepageCategoryTile,
+} from "./medusa/categoryTiles";
 
 export {
   medusa,
@@ -19,3 +30,5 @@ export {
   STRIPE_PUBLISHABLE_KEY,
   DEFAULT_COUNTRY_CODE,
 } from "./medusa/client";
+
+export { donateToFundraiser } from "./medusa/fundraiser";

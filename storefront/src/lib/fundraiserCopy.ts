@@ -14,5 +14,5 @@ export const GIFT_BOX_HERO = {
   src: "/home/gift-box.webp",
   width: 1008,
   height: 1489,
-  alt: "Choccor Build Your Own chocolate gift box with CHOCCOR tag and ribbon",
+  alt: "Choccor chocolate gift box with CHOCCOR tag and ribbon",
 } as const;

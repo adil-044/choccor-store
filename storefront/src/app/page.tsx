@@ -1,5 +1,5 @@
 import { HomeExperience } from "@/components/home/HomeExperience";
-import { getHomepageProducts } from "@/lib/medusa";
+import { getHomepageCategoryTiles, getHomepageProducts } from "@/lib/medusa";
 import { pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
@@ -14,14 +14,17 @@ export const metadata = pageMetadata({
 });
 
 export default async function HomePage() {
-  const { featured, juices, tray, byob, source } = await getHomepageProducts();
+  const [{ featured, juices, tray, source }, categoryTiles] = await Promise.all([
+    getHomepageProducts(),
+    getHomepageCategoryTiles(),
+  ]);
 
   return (
     <HomeExperience
       featured={featured}
       juices={juices}
       tray={tray}
-      byob={byob}
+      categoryTiles={categoryTiles}
       source={source}
     />
   );

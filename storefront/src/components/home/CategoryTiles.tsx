@@ -2,59 +2,162 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { useSoftReveal } from "@/components/motion/useSoftReveal";
-import { withBasePath } from "@/lib/paths";
+import type { HomepageCategoryTile } from "@/lib/medusa/categoryTiles";
 
-const TILES = [
-  {
-    href: "/shop/?filter=chocolates",
-    label: "Chocolates",
-    copy: "Named pieces from Courtney's kitchen",
-    image: "/products/baileys-dream.webp",
-    alt: "Baileys Dream chocolate on cream studio background",
-  },
-  {
-    href: "/build-a-box/",
-    label: "Build a Box",
-    copy: "Build a box of 9 — your selection",
-    // Product photo (no banner typography) so object-cover never cuts lettering
-    image: "/products/build-your-own-bar-milk.webp",
-    alt: "Build Your Own Bar — milk chocolate",
-  },
-  {
-    href: "/juices/",
-    label: "Juices",
-    copy: "Berry Rush, Avocado Boost, Peanut Punch",
-    image: "/products/juice-berry-rush.webp",
-    alt: "Berry Rush natural juice",
-  },
-] as const;
+function Chevron({ dir }: { dir: "prev" | "next" }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d={dir === "prev" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
-export function CategoryTiles() {
-  const ref = useSoftReveal<HTMLElement>();
+export function CategoryTiles({ tiles }: { tiles: HomepageCategoryTile[] }) {
+  const sectionRef = useSoftReveal<HTMLElement>();
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  const updateAffordance = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setCanPrev(el.scrollLeft > 4);
+    setCanNext(el.scrollLeft < max - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    updateAffordance();
+    el.addEventListener("scroll", updateAffordance, { passive: true });
+    const ro = new ResizeObserver(updateAffordance);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", updateAffordance);
+      ro.disconnect();
+    };
+  }, [updateAffordance, tiles]);
+
+  const scrollByCard = useCallback((dir: -1 | 1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>("[data-category-card]");
+    const amount = card ? card.offsetWidth + 16 : el.clientWidth * 0.75;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: dir * amount, behavior: reduce ? "auto" : "smooth" });
+  }, []);
+
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLDivElement>) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        scrollByCard(1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        scrollByCard(-1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        scrollerRef.current?.scrollTo({
+          left: 0,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+        });
+      } else if (e.key === "End") {
+        e.preventDefault();
+        const el = scrollerRef.current;
+        if (!el) return;
+        el.scrollTo({
+          left: el.scrollWidth,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+        });
+      }
+    },
+    [scrollByCard]
+  );
+
+  if (!tiles.length) return null;
 
   return (
-    <section ref={ref} className="section-pad border-b border-[var(--line)]">
+    <section ref={sectionRef} className="section-pad border-b border-[var(--line)]">
       <div className="container-choc">
-        <div className="mb-10" data-reveal>
-          <p className="eyebrow">Explore</p>
-          <h2 className="display-lg mt-3">Find your sweet moment</h2>
+        <div
+          className="mb-10 flex flex-wrap items-end justify-between gap-4"
+          data-reveal
+        >
+          <div>
+            <p className="eyebrow">Explore</p>
+            <h2 className="display-lg mt-3">Find your sweet moment</h2>
+          </div>
+          <div className="hidden items-center gap-2 md:flex" data-reveal>
+            <button
+              type="button"
+              className="inline-flex h-10 w-10 items-center justify-center border border-[var(--line)] text-charcoal transition hover:border-accent disabled:opacity-30 focus-ring"
+              aria-label="Previous categories"
+              disabled={!canPrev}
+              onClick={() => scrollByCard(-1)}
+            >
+              <Chevron dir="prev" />
+            </button>
+            <button
+              type="button"
+              className="inline-flex h-10 w-10 items-center justify-center border border-[var(--line)] text-charcoal transition hover:border-accent disabled:opacity-30 focus-ring"
+              aria-label="Next categories"
+              disabled={!canNext}
+              onClick={() => scrollByCard(1)}
+            >
+              <Chevron dir="next" />
+            </button>
+          </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3 sm:gap-5">
-          {TILES.map((tile) => (
+
+        <div
+          ref={scrollerRef}
+          role="region"
+          aria-label="Shop categories"
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          className="category-rail -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cream sm:-mx-8 sm:px-8 lg:-mx-12 lg:gap-5 lg:px-12"
+        >
+          {tiles.map((tile) => (
             <Link
-              key={tile.href}
+              key={tile.handle}
               href={tile.href}
               data-reveal
-              className="group relative aspect-[4/5] overflow-hidden bg-cream-deep/40 focus-ring"
+              data-category-card
+              className="group relative aspect-[4/5] w-[min(78vw,18.5rem)] shrink-0 snap-start overflow-hidden bg-cream-deep/40 focus-ring sm:w-[min(42vw,20rem)] lg:w-[min(28vw,22rem)]"
             >
-              <Image
-                src={withBasePath(tile.image)}
-                alt={tile.alt}
-                fill
-                sizes="(max-width: 640px) 100vw, 33vw"
-                className="object-cover transition duration-700 group-hover:scale-[1.04]"
-              />
+              {tile.image && !tile.typographic ? (
+                <Image
+                  src={tile.image}
+                  alt={tile.imageAlt}
+                  fill
+                  sizes="(max-width: 640px) 78vw, (max-width: 1024px) 42vw, 22rem"
+                  className="object-cover transition duration-700 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                />
+              ) : (
+                <div
+                  className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(176,138,79,0.22),transparent_55%),linear-gradient(160deg,var(--cream-soft),var(--cream-deep))]"
+                  aria-hidden
+                />
+              )}
               <div
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-cocoa/90 via-cocoa/45 to-transparent"
                 aria-hidden

@@ -20,8 +20,8 @@ export function FundraiserBand() {
             More Than Chocolate… A Dream. A Journey. A Future.
           </p>
           <p className="mt-5 max-w-lg text-sm leading-relaxed text-muted">
-            You can make a difference by simply buying a product. Every purchase
-            helps Choccor grow.
+            Give any amount you choose in Canadian dollars. When lifestyle gifts
+            are listed in the shop, you can pick one as a thank-you.
           </p>
         </div>
         <div
@@ -29,10 +29,10 @@ export function FundraiserBand() {
           data-reveal
         >
           <Link href="/fundraiser/" className="btn-primary">
-            Learn more
+            Give what you want
           </Link>
-          <Link href="/products/" className="btn-secondary">
-            Shop the products
+          <Link href="/shop/" className="btn-secondary">
+            Shop the collection
           </Link>
         </div>
       </div>

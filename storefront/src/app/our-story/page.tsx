@@ -25,7 +25,7 @@ export default function OurStoryPage() {
           <div className="relative aspect-[4/5] overflow-hidden bg-cream-deep/40 lg:col-span-5">
             <Image
               src={withBasePath("/showcase/byob-poster.jpg")}
-              alt="Choccor Build Your Own Bar photography"
+              alt="Choccor chocolate bar photography"
               fill
               sizes="(max-width: 1024px) 100vw, 40vw"
               className="object-cover"

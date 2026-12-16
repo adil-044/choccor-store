@@ -8,8 +8,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "/",
     "/shop/",
-    "/juices/",
-    "/build-a-box/",
     "/apparel/",
     "/fundraiser/",
     "/our-story/",
@@ -23,7 +21,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let productRoutes: string[] = [];
   try {
     const handles = await listProductHandles();
-    productRoutes = handles.map((h) => `/products/${h}/`);
+    productRoutes = handles
+      .filter(
+        (h) =>
+          h !== "build-your-own-bar-milk" &&
+          h !== "build-your-own-bar-half-and-half"
+      )
+      .map((h) => `/products/${h}/`);
   } catch {
     productRoutes = [];
   }

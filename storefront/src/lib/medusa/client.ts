@@ -6,6 +6,8 @@ import {
   STRIPE_PUBLISHABLE_KEY as PUBLIC_STRIPE_KEY,
 } from "@/lib/public-env";
 
+export { MEDUSA_BACKEND_URL };
+
 const BACKEND_URL = (
   process.env.MEDUSA_BACKEND_URL || MEDUSA_BACKEND_URL
 ).replace(/\/$/, "");

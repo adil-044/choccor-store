@@ -60,11 +60,6 @@ export function CartPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-2xl text-charcoal">{line.title}</p>
-                    {line.kind === "box" && line.boxItems && (
-                      <p className="mt-2 text-sm leading-relaxed text-muted">
-                        {line.boxItems.map((b) => b.title).join(" · ")}
-                      </p>
-                    )}
                     <p className="mt-3 text-sm tracking-wide text-muted">
                       {formatProductPrice(line.unitPrice, line.currencyCode || currency)}
                     </p>
