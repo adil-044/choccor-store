@@ -63,17 +63,18 @@ export function BrandHero() {
       if (photo) {
         gsap.fromTo(
           photo,
-          { scale: 1.035 },
-          { scale: 1, duration: 1.35, ease: "power2.out" }
+          { scale: 1.08 },
+          { scale: 1, duration: 1.45, ease: "power2.out" }
         );
+        // Perceptible scrub parallax — parent clips overflow so the shift reads.
         gsap.to(photo, {
-          yPercent: 6,
+          yPercent: 16,
           ease: "none",
           scrollTrigger: {
             trigger: el,
             start: "top top",
             end: "bottom top",
-            scrub: true,
+            scrub: 0.6,
           },
         });
       }
@@ -127,9 +128,12 @@ export function BrandHero() {
           </div>
         </div>
 
-        <div className="relative flex items-center justify-center bg-cream-deep px-4 pb-8 pt-2 sm:px-6 sm:py-10 lg:min-h-full lg:px-8 lg:py-12">
+        <div className="relative overflow-hidden bg-cream-deep px-4 pb-8 pt-2 sm:px-6 sm:py-10 lg:min-h-full lg:px-8 lg:py-12">
+          <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden>
+            <div className="cocoa-sweep absolute -inset-y-16 -left-1/2 w-[60%] skew-x-[-18deg] bg-gradient-to-r from-transparent via-gold/35 to-transparent" />
+          </div>
           <div
-            className="relative mx-auto w-full max-w-md lg:max-w-lg"
+            className="relative z-[1] mx-auto flex w-full max-w-md items-center justify-center lg:max-w-lg lg:min-h-full"
             data-parallax-hero
           >
             <Image

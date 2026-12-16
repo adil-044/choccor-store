@@ -117,25 +117,25 @@ export function ShopExperience({
           {visible.length} product{visible.length === 1 ? "" : "s"}
         </p>
 
-        {visible.length === 0 ? (
+        {/* Always keep the grid mounted so filter changes never flash empty cream. */}
+        <m.div
+          layout={!reduce}
+          className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6"
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visible.map((product, i) => (
+              <ProductTile
+                key={product.id}
+                product={product}
+                priority={i < 4}
+              />
+            ))}
+          </AnimatePresence>
+        </m.div>
+        {visible.length === 0 && (
           <p className="mt-10 max-w-md text-sm leading-relaxed text-muted">
             Nothing in this category yet. Browse all products, or check back soon.
           </p>
-        ) : (
-          <m.div
-            layout={!reduce}
-            className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6"
-          >
-            <AnimatePresence mode="popLayout">
-              {visible.map((product, i) => (
-                <ProductTile
-                  key={`${filter}-${product.id}`}
-                  product={product}
-                  priority={i < 4}
-                />
-              ))}
-            </AnimatePresence>
-          </m.div>
         )}
       </div>
     </div>

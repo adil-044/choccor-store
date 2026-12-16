@@ -49,9 +49,60 @@ export function CategoryTiles({ tiles }: { tiles: HomepageCategoryTile[] }) {
     el.addEventListener("scroll", updateAffordance, { passive: true });
     const ro = new ResizeObserver(updateAffordance);
     ro.observe(el);
+
+    // Pointer drag — keeps horizontal rail interactive without page scroll jumps.
+    let dragging = false;
+    let startX = 0;
+    let startScroll = 0;
+    let moved = false;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startScroll = el.scrollLeft;
+      el.setPointerCapture(e.pointerId);
+      el.classList.add("cursor-grabbing");
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      el.scrollLeft = startScroll - dx;
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove("cursor-grabbing");
+      try {
+        el.releasePointerCapture(e.pointerId);
+      } catch {
+        /* already released */
+      }
+    };
+    const onClickCapture = (e: MouseEvent) => {
+      if (moved) {
+        e.preventDefault();
+        e.stopPropagation();
+        moved = false;
+      }
+    };
+
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerUp);
+    el.addEventListener("click", onClickCapture, true);
+
     return () => {
       el.removeEventListener("scroll", updateAffordance);
       ro.disconnect();
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerUp);
+      el.removeEventListener("click", onClickCapture, true);
     };
   }, [updateAffordance, tiles]);
 
@@ -136,24 +187,30 @@ export function CategoryTiles({ tiles }: { tiles: HomepageCategoryTile[] }) {
           aria-label="Shop categories"
           tabIndex={0}
           onKeyDown={onKeyDown}
-          className="category-rail -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cream sm:-mx-8 sm:px-8 lg:-mx-12 lg:gap-5 lg:px-12"
+          className="category-rail -mx-5 flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cream sm:-mx-8 sm:px-8 lg:-mx-12 lg:gap-5 lg:px-12 [scrollbar-width:thin]"
         >
           {tiles.map((tile) => (
             <m.div
               key={tile.handle}
-              data-reveal
               data-category-card
-              className="w-[min(78vw,18.5rem)] shrink-0 snap-start sm:w-[min(42vw,20rem)] lg:w-[min(28vw,22rem)]"
+              className="w-[min(78vw,18.5rem)] shrink-0 snap-start sm:w-[min(42vw,20rem)] lg:w-[min(28vw,22rem)] [transform-style:preserve-3d]"
               whileHover={
                 reduce
                   ? undefined
-                  : { y: -6, rotateX: 2, rotateY: -2, transition: { duration: 0.35 } }
+                  : {
+                      y: -10,
+                      rotateX: 4,
+                      rotateY: -4,
+                      scale: 1.03,
+                      transition: { type: "spring", stiffness: 320, damping: 22 },
+                    }
               }
-              style={{ transformPerspective: 800 }}
+              style={{ transformPerspective: 900 }}
             >
               <Link
                 href={tile.href}
                 className="group relative block aspect-[4/5] overflow-hidden bg-cream-deep/40 focus-ring"
+                draggable={false}
               >
                 {tile.image && !tile.typographic ? (
                   <Image
@@ -161,7 +218,8 @@ export function CategoryTiles({ tiles }: { tiles: HomepageCategoryTile[] }) {
                     alt={tile.imageAlt}
                     fill
                     sizes="(max-width: 640px) 78vw, (max-width: 1024px) 42vw, 22rem"
-                    className="object-cover transition duration-700 group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    className="object-cover transition duration-700 ease-out group-hover:scale-[1.08] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    draggable={false}
                   />
                 ) : (
                   <div

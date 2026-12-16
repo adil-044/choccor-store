@@ -1,16 +1,17 @@
 "use client";
 
 /**
- * Lightweight coded hero flourish — warm light sweep via CSS only.
- * No images, no canvas. Disabled under prefers-reduced-motion.
+ * Warm cocoa light sweep across the hero.
+ * CSS-only; disabled under prefers-reduced-motion.
+ * Kept strong enough to read on cream (via-gold ~40%).
  */
 export function CocoaSweep() {
   return (
     <div
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-[2] overflow-hidden"
       aria-hidden
     >
-      <div className="cocoa-sweep absolute -inset-y-8 -left-1/3 w-1/3 skew-x-[-18deg] bg-gradient-to-r from-transparent via-gold/15 to-transparent" />
+      <div className="cocoa-sweep absolute -inset-y-16 -left-1/2 w-[55%] skew-x-[-18deg] bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
     </div>
   );
 }

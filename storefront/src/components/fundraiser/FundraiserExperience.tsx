@@ -2,9 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { m, useReducedMotion } from "motion/react";
+import {
+  animate,
+  m,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useSpring,
+} from "motion/react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useSoftReveal } from "@/components/motion/useSoftReveal";
 import { useCart } from "@/lib/cart";
 import { FUNDRAISER_CONFIG } from "@/lib/fundraiserConfig";
@@ -38,23 +45,58 @@ export function FundraiserExperience({
   const giftRef = useSoftReveal<HTMLElement>();
   const contactRef = useSoftReveal<HTMLElement>();
 
-  const [amount, setAmount] = useState<number>(
-    FUNDRAISER_CONFIG.quickPicksCad[1] ?? 10
-  );
-  const [amountInput, setAmountInput] = useState(() =>
-    String(FUNDRAISER_CONFIG.quickPicksCad[1] ?? 10)
-  );
+  const initialAmount: number = FUNDRAISER_CONFIG.quickPicksCad[1] ?? 10;
+  const [amount, setAmount] = useState<number>(initialAmount);
+  const [amountInput, setAmountInput] = useState(() => String(initialAmount));
+  const [displayAmount, setDisplayAmount] = useState<number>(initialAmount);
   const [giftVariantId, setGiftVariantId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const stripeReady = hasStripeKey();
   const reduce = useReducedMotion();
-  const amountProgress =
-    (amount - FUNDRAISER_CONFIG.minimumAmountCad) /
+
+  const amountMv = useMotionValue<number>(initialAmount);
+  const initialProgress =
+    (initialAmount - FUNDRAISER_CONFIG.minimumAmountCad) /
     Math.max(
       1,
       FUNDRAISER_CONFIG.sliderMaxCad - FUNDRAISER_CONFIG.minimumAmountCad
     );
+  const progressSpring = useSpring(initialProgress, {
+    stiffness: 260,
+    damping: 28,
+    mass: 0.8,
+  });
+  const [fillProgress, setFillProgress] = useState<number>(initialProgress);
+
+  useMotionValueEvent(amountMv, "change", (v) => {
+    setDisplayAmount(Math.round(v * 100) / 100);
+  });
+  useMotionValueEvent(progressSpring, "change", (v) => {
+    setFillProgress(Math.min(1, Math.max(0, v)));
+  });
+
+  useEffect(() => {
+    const progress =
+      (amount - FUNDRAISER_CONFIG.minimumAmountCad) /
+      Math.max(
+        1,
+        FUNDRAISER_CONFIG.sliderMaxCad - FUNDRAISER_CONFIG.minimumAmountCad
+      );
+    progressSpring.set(progress);
+    if (reduce) {
+      amountMv.set(amount);
+      setDisplayAmount(amount);
+      return;
+    }
+    const controls = animate(amountMv, amount, {
+      type: "spring",
+      stiffness: 220,
+      damping: 28,
+      mass: 0.7,
+    });
+    return () => controls.stop();
+  }, [amount, amountMv, progressSpring, reduce]);
 
   const canChooseGift = giftUnlocked(amount) && gifts.length > 0;
   const selectedGift = useMemo(
@@ -62,10 +104,10 @@ export function FundraiserExperience({
     [gifts, giftVariantId]
   );
 
-  function applyAmount(next: number) {
+  function applyAmount(next: number, opts?: { snapInput?: boolean }) {
     const clamped = clampAmount(next);
     setAmount(clamped);
-    setAmountInput(String(clamped));
+    if (opts?.snapInput !== false) setAmountInput(String(clamped));
     setError(null);
     if (!giftUnlocked(clamped)) setGiftVariantId(null);
   }
@@ -159,27 +201,29 @@ export function FundraiserExperience({
                 >
                   Amount (CAD)
                 </label>
-                <div className="mt-3 flex items-center gap-3">
-                  <span className="font-display text-3xl text-cocoa">CA$</span>
-                  <m.div
-                    key={amount}
-                    initial={reduce ? false : { y: 6, scale: 0.98 }}
-                    animate={{ y: 0, scale: 1 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                <div className="mt-3 flex flex-wrap items-end gap-4">
+                  <p
+                    className="font-display text-5xl tabular-nums leading-none text-cocoa"
+                    aria-live="polite"
                   >
-                    <input
-                      id="fundraiser-amount"
-                      type="number"
-                      inputMode="decimal"
-                      min={FUNDRAISER_CONFIG.minimumAmountCad}
-                      max={FUNDRAISER_CONFIG.sliderMaxCad}
-                      step="1"
-                      value={amountInput}
-                      onChange={(e) => setAmountInput(e.target.value)}
-                      onBlur={() => applyAmount(Number(amountInput))}
-                      className="field-input max-w-[12rem] font-display text-3xl tabular-nums"
-                    />
-                  </m.div>
+                    <span className="mr-1 text-3xl text-cocoa/70">CA$</span>
+                    {displayAmount % 1
+                      ? displayAmount.toFixed(2)
+                      : Math.round(displayAmount)}
+                  </p>
+                  <input
+                    id="fundraiser-amount"
+                    type="number"
+                    inputMode="decimal"
+                    min={FUNDRAISER_CONFIG.minimumAmountCad}
+                    max={FUNDRAISER_CONFIG.sliderMaxCad}
+                    step="1"
+                    value={amountInput}
+                    onChange={(e) => setAmountInput(e.target.value)}
+                    onBlur={() => applyAmount(Number(amountInput))}
+                    className="field-input max-w-[8.5rem] font-display text-xl tabular-nums"
+                    aria-label="Edit amount"
+                  />
                 </div>
               </div>
 
@@ -190,26 +234,29 @@ export function FundraiserExperience({
                 >
                   Adjust
                 </label>
-                <input
-                  id="fundraiser-slider"
-                  type="range"
-                  min={FUNDRAISER_CONFIG.minimumAmountCad}
-                  max={FUNDRAISER_CONFIG.sliderMaxCad}
-                  step="1"
-                  value={amount}
-                  onChange={(e) => applyAmount(Number(e.target.value))}
-                  className="mt-4 w-full accent-[var(--cocoa-mid)]"
-                />
-                {/* Visual of the supporter's chosen amount only — not a campaign goal. */}
-                <div
-                  className="mt-3 h-1 overflow-hidden rounded-full bg-cream-deep"
-                  aria-hidden
-                >
-                  <m.div
-                    className="h-full origin-left bg-gold/80"
-                    animate={{ scaleX: Math.min(1, Math.max(0, amountProgress)) }}
-                    transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                <div className="relative mt-5">
+                  <input
+                    id="fundraiser-slider"
+                    type="range"
+                    min={FUNDRAISER_CONFIG.minimumAmountCad}
+                    max={FUNDRAISER_CONFIG.sliderMaxCad}
+                    step="1"
+                    value={amount}
+                    onChange={(e) =>
+                      applyAmount(Number(e.target.value), { snapInput: true })
+                    }
+                    className="absolute inset-0 z-[2] h-8 w-full cursor-pointer opacity-0"
                   />
+                  <div className="relative h-2 rounded-full bg-cream-deep">
+                    <m.div
+                      className="absolute inset-y-0 left-0 rounded-full bg-gold/85"
+                      style={{ width: `${fillProgress * 100}%` }}
+                    />
+                    <m.div
+                      className="absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border-2 border-cream bg-cocoa shadow-md"
+                      style={{ left: `calc(${fillProgress * 100}% - 10px)` }}
+                    />
+                  </div>
                 </div>
                 <div className="mt-2 flex justify-between text-[11px] tracking-wide text-muted">
                   <span>CA${FUNDRAISER_CONFIG.minimumAmountCad}</span>

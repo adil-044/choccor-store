@@ -31,10 +31,11 @@ export function ProductTile({
       data-reveal
       data-reveal-item
       className="group flex h-full flex-col"
-      initial={reduce ? false : { opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={reduce ? undefined : { opacity: 0, y: 10 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      // Stable product.id keys mean only newcomers mount — safe to fade them in.
+      initial={reduce ? false : { opacity: 0, y: 16, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={reduce ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
     >
       <Link
         href={`/products/${product.handle}/`}
