@@ -142,8 +142,9 @@ export function BrandHero() {
               width={GIFT_BOX_HERO.width}
               height={GIFT_BOX_HERO.height}
               priority
-              sizes="(max-width: 1024px) 100vw, 50vw"
+              sizes="(max-width: 640px) 70vw, (max-width: 1024px) 45vw, 28vw"
               className="h-auto w-full max-h-[min(38vh,18.5rem)] object-contain object-center sm:max-h-[min(60vh,30rem)] lg:max-h-[min(78vh,40rem)]"
+              fetchPriority="high"
             />
           </div>
         </div>
