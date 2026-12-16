@@ -42,14 +42,22 @@ export default async function ProductPage({
   const product = await getStorefrontProduct(handle);
   if (!product) notFound();
 
-  const { products } = await getCatalogProducts();
+  const { products, source } = await getCatalogProducts();
   const fromCatalog = products
-    .filter((p) => p.handle !== handle && p.category === product.category)
+    .filter(
+      (p) =>
+        p.handle !== handle &&
+        (p.categoryHandle
+          ? p.categoryHandle === product.categoryHandle
+          : p.category === product.category)
+    )
     .slice(0, 4);
   const related =
     fromCatalog.length > 0
       ? fromCatalog
-      : relatedProducts(handle, 4).map(withLocalAssetPaths);
+      : source === "fallback"
+        ? relatedProducts(handle, 4).map(withLocalAssetPaths)
+        : products.filter((p) => p.handle !== handle).slice(0, 4);
 
   const gallery = buildGallery(product, related);
 

@@ -19,15 +19,9 @@ import {
   type CartLineDTO,
 } from "@/lib/medusa/cart";
 
-export type BoxPick = {
-  handle: string;
-  title: string;
-  image: string;
-};
-
 export type CartLine = {
   id: string;
-  kind: "product" | "box";
+  kind: "product";
   handle: string;
   title: string;
   image: string;
@@ -35,7 +29,6 @@ export type CartLine = {
   unitPrice?: number | null;
   currencyCode?: string;
   variantId?: string | null;
-  boxItems?: BoxPick[];
 };
 
 type CartContextValue = {
@@ -56,14 +49,11 @@ type CartContextValue = {
     quantity?: number;
     variantId?: string | null;
   }) => Promise<{ ok: boolean; error?: string }>;
-  /** Build-a-box stays in the browser until online box checkout is enabled. */
-  addBox: (picks: BoxPick[]) => void;
   setQuantity: (id: string, quantity: number) => Promise<void>;
   removeLine: (id: string) => Promise<void>;
   clear: () => void;
 };
 
-const LOCAL_BOX_KEY = "choccor-box-lines-v1";
 const CartContext = createContext<CartContextValue | null>(null);
 
 function mapMedusaLine(line: CartLineDTO, currencyCode?: string): CartLine {
@@ -86,13 +76,8 @@ function mapMedusaLine(line: CartLineDTO, currencyCode?: string): CartLine {
   };
 }
 
-function uid() {
-  return `box_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`;
-}
-
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartDTO | null>(null);
-  const [boxLines, setBoxLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -106,15 +91,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     (async () => {
       try {
-        const raw = window.localStorage.getItem(LOCAL_BOX_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw) as CartLine[];
-          if (Array.isArray(parsed)) setBoxLines(parsed.filter((l) => l.kind === "box"));
-        }
-      } catch {
-        /* ignore */
-      }
-      try {
         const next = await retrieveCart();
         if (!cancelled) setCart(next);
       } catch {
@@ -127,21 +103,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      window.localStorage.setItem(LOCAL_BOX_KEY, JSON.stringify(boxLines));
-    } catch {
-      /* ignore */
-    }
-  }, [boxLines, ready]);
-
-  const medusaLines = useMemo(
+  const lines = useMemo(
     () => (cart?.items || []).map((l) => mapMedusaLine(l, cart?.currency_code)),
     [cart]
   );
-
-  const lines = useMemo(() => [...medusaLines, ...boxLines], [medusaLines, boxLines]);
 
   const addProduct = useCallback(
     async (item: {
@@ -163,32 +128,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [refresh]
   );
 
-  const addBox = useCallback((picks: BoxPick[]) => {
-    setBoxLines((prev) => [
-      ...prev,
-      {
-        id: uid(),
-        kind: "box",
-        handle: "build-a-box",
-        title: "Build a box of 9",
-        image: picks[0]?.image || "/products/build-your-own-bar-milk.webp",
-        quantity: 1,
-        boxItems: picks,
-      },
-    ]);
-    setDrawerOpen(true);
-  }, []);
-
   const setQuantity = useCallback(
     async (id: string, quantity: number) => {
-      if (boxLines.some((l) => l.id === id)) {
-        setBoxLines((prev) =>
-          prev
-            .map((l) => (l.id === id ? { ...l, quantity } : l))
-            .filter((l) => l.quantity > 0)
-        );
-        return;
-      }
       startTransition(() => {
         void (async () => {
           await updateLineItem(id, quantity);
@@ -196,15 +137,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         })();
       });
     },
-    [boxLines, refresh]
+    [refresh]
   );
 
   const removeLine = useCallback(
     async (id: string) => {
-      if (boxLines.some((l) => l.id === id)) {
-        setBoxLines((prev) => prev.filter((l) => l.id !== id));
-        return;
-      }
       startTransition(() => {
         void (async () => {
           await removeLineItem(id);
@@ -212,11 +149,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         })();
       });
     },
-    [boxLines, refresh]
+    [refresh]
   );
 
   const clear = useCallback(() => {
-    setBoxLines([]);
+    /* cart cleared after order via cookie removal */
   }, []);
 
   const itemCount = useMemo(
@@ -237,7 +174,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       toggleDrawer: () => setDrawerOpen((v) => !v),
       refresh,
       addProduct,
-      addBox,
       setQuantity,
       removeLine,
       clear,
@@ -251,7 +187,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       drawerOpen,
       refresh,
       addProduct,
-      addBox,
       setQuantity,
       removeLine,
       clear,

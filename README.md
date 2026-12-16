@@ -2,7 +2,7 @@
 
 Premium ecommerce foundation for **Choccor** (owner **Courtney Foreman**, he/him) — handmade chocolates and natural juices. Agency: **Uptisement**.
 
-Amboras-style editorial brand homepage (cream linen paper, Cormorant/Outfit/IBM Plex Mono) plus a full storefront: shop, PDPs, Build a Box, juices, story, contact, FAQ, Medusa cart, and Stripe checkout. Seeded catalog fallback when the publishable key is unset.
+Amboras-style editorial brand homepage (cream linen paper, Cormorant/Outfit/IBM Plex Mono) plus a full storefront: shop (Medusa categories), PDPs, fundraiser, drinks, story, contact, FAQ, Medusa cart, and Stripe checkout. Seeded catalog fallback when the publishable key is unset.
 
 **Production:** https://choccor.store (VPS + Caddy → `next start` on port 8000)  
 **API / Admin:** https://api.choccor.store · https://admin.choccor.store/app

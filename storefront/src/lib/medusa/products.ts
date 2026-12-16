@@ -6,6 +6,10 @@ import {
   productsBySection,
 } from "@/lib/catalog";
 import { withBasePath } from "@/lib/paths";
+import {
+  categoryLabelFromHandle,
+  KNOWN_CATEGORY_HANDLES,
+} from "./categories";
 import { hasPublishableKey, medusa } from "./client";
 import { getCanadaRegion } from "./region";
 
@@ -16,6 +20,9 @@ export type StorefrontProduct = {
   subtitle?: string;
   description: string;
   category: ChoccorProduct["category"];
+  /** Medusa product category handle when available (e.g. chocolates, drinks). */
+  categoryHandle?: string | null;
+  categoryName?: string | null;
   image: string;
   imageAlt: string;
   gallery?: { src: string; alt: string }[];
@@ -24,9 +31,7 @@ export type StorefrontProduct = {
   ingredients?: string[];
   exampleOnly?: boolean;
   source: "medusa" | "fallback";
-  /** First sellable variant id — required for Medusa cart line items. */
   variantId: string | null;
-  /** CAD amount from Medusa calculated_price, or null → Price coming soon. */
   priceAmount: number | null;
   currencyCode: string;
   canAddToCart: boolean;
@@ -41,6 +46,7 @@ type MedusaVariant = {
   } | null;
   prices?: { amount?: number | null; currency_code?: string | null }[];
 };
+type MedusaCategory = { id?: string; name?: string | null; handle?: string | null };
 type MedusaProduct = {
   id: string;
   handle?: string | null;
@@ -49,8 +55,15 @@ type MedusaProduct = {
   thumbnail?: string | null;
   images?: MedusaImage[] | null;
   variants?: MedusaVariant[] | null;
+  categories?: MedusaCategory[] | null;
   metadata?: Record<string, unknown> | null;
 };
+
+const DELETED_HANDLES = new Set([
+  "build-your-own-bar-milk",
+  "build-your-own-bar-half-and-half",
+  "fundraiser-donation",
+]);
 
 function resolveAssetUrl(src: string | null | undefined, fallback: string): string {
   if (!src) return withBasePath(fallback);
@@ -60,6 +73,10 @@ function resolveAssetUrl(src: string | null | undefined, fallback: string): stri
   return withBasePath(src.startsWith("/") ? src : `/${src}`);
 }
 
+/**
+ * Prefer Medusa `calculated_price.calculated_amount` (major units in Store API v2).
+ * Fall back to variant prices array when calculated price is missing.
+ */
 function pickPrice(variant: MedusaVariant | undefined): {
   amount: number | null;
   currencyCode: string;
@@ -75,10 +92,9 @@ function pickPrice(variant: MedusaVariant | undefined): {
     (p) => (p.currency_code || "").toLowerCase() === "cad"
   );
   if (cad?.amount != null) {
-    // Legacy shape: amounts may be minor units — Medusa v2 Store API usually
-    // returns major units on calculated_price; raw prices can be cents.
     const raw = Number(cad.amount);
-    const amount = Number.isInteger(raw) && raw >= 1000 ? raw / 100 : raw;
+    // Legacy price rows may still be stored in cents (e.g. 600 → CA$6).
+    const amount = Number.isInteger(raw) && raw >= 100 ? raw / 100 : raw;
     return { amount, currencyCode: "cad" };
   }
   return { amount: null, currencyCode: "cad" };
@@ -86,6 +102,40 @@ function pickPrice(variant: MedusaVariant | undefined): {
 
 function enrichFromLocal(handle: string): ChoccorProduct | undefined {
   return PRODUCTS.find((p) => p.handle === handle);
+}
+
+/** Local-only fallback mapping when Medusa categories are absent. */
+function localCategoryHandle(local?: ChoccorProduct): string | null {
+  if (!local) return null;
+  switch (local.category) {
+    case "juice":
+      return "drinks";
+    case "bar":
+      return "bars";
+    case "chocolate":
+    case "bites":
+    case "tray":
+      return "chocolates";
+    case "custom":
+      return "lifestyle";
+    default:
+      return "chocolates";
+  }
+}
+
+function pickMedusaCategory(categories: MedusaCategory[] | null | undefined): {
+  handle: string | null;
+  name: string | null;
+} {
+  const list = categories || [];
+  const known = list.find((c) =>
+    (KNOWN_CATEGORY_HANDLES as readonly string[]).includes(c.handle || "")
+  );
+  const chosen = known || list[0];
+  return {
+    handle: chosen?.handle || null,
+    name: chosen?.name || null,
+  };
 }
 
 function mapProduct(raw: MedusaProduct): StorefrontProduct {
@@ -109,6 +159,14 @@ function mapProduct(raw: MedusaProduct): StorefrontProduct {
       alt: g.alt,
     }));
 
+  const medusaCat = pickMedusaCategory(raw.categories);
+  const categoryHandle =
+    medusaCat.handle || localCategoryHandle(local) || null;
+  const categoryName =
+    medusaCat.name ||
+    categoryLabelFromHandle(categoryHandle) ||
+    null;
+
   const canAddToCart = Boolean(variant?.id) && amount != null;
 
   return {
@@ -118,6 +176,8 @@ function mapProduct(raw: MedusaProduct): StorefrontProduct {
     subtitle: local?.subtitle,
     description: raw.description || local?.description || "",
     category: local?.category || "chocolate",
+    categoryHandle,
+    categoryName,
     image,
     imageAlt: local?.imageAlt || raw.title || "Product photo",
     gallery,
@@ -139,6 +199,7 @@ function asFallback(product: ChoccorProduct): StorefrontProduct {
   void _omit;
   void _pp;
   void _pl;
+  const categoryHandle = localCategoryHandle(product);
   return {
     ...rest,
     image: withBasePath(product.image),
@@ -146,6 +207,8 @@ function asFallback(product: ChoccorProduct): StorefrontProduct {
       ...g,
       src: withBasePath(g.src),
     })),
+    categoryHandle,
+    categoryName: categoryLabelFromHandle(categoryHandle),
     source: "fallback",
     variantId: null,
     priceAmount: null,
@@ -155,7 +218,7 @@ function asFallback(product: ChoccorProduct): StorefrontProduct {
 }
 
 const PRODUCT_FIELDS =
-  "*variants.calculated_price,+variants.inventory_quantity,+metadata,*images";
+  "*variants.calculated_price,+variants.inventory_quantity,+metadata,*images,*categories";
 
 async function fetchMedusaProducts(): Promise<StorefrontProduct[] | null> {
   if (!hasPublishableKey()) return null;
@@ -173,7 +236,7 @@ async function fetchMedusaProducts(): Promise<StorefrontProduct[] | null> {
     ]);
     const list = ((res.products || []) as MedusaProduct[])
       .map(mapProduct)
-      .filter((p) => Boolean(p.handle));
+      .filter((p) => Boolean(p.handle) && !DELETED_HANDLES.has(p.handle));
     return list.length ? list : null;
   } catch {
     return null;
@@ -182,7 +245,7 @@ async function fetchMedusaProducts(): Promise<StorefrontProduct[] | null> {
 
 export const getMedusaProducts = unstable_cache(
   fetchMedusaProducts,
-  ["medusa-products-cad"],
+  ["medusa-products-cad-v3"],
   { revalidate: 60, tags: ["products"] }
 );
 
@@ -190,14 +253,12 @@ export async function getHomepageProducts(): Promise<{
   featured: StorefrontProduct[];
   juices: StorefrontProduct[];
   tray: StorefrontProduct[];
-  byob: StorefrontProduct[];
   source: "medusa" | "fallback";
 }> {
   const fallback = {
     featured: featuredProducts().map(asFallback),
     juices: productsBySection("juices").map(asFallback),
     tray: productsBySection("tray").map(asFallback),
-    byob: productsBySection("byob").map(asFallback),
     source: "fallback" as const,
   };
 
@@ -208,8 +269,15 @@ export async function getHomepageProducts(): Promise<{
   const pick = (list: ChoccorProduct[]) =>
     list.map((p) => byHandle.get(p.handle) || asFallback(p));
 
-  // Prefer Medusa featured/section tagging when local enrichment missing:
   const medusaFeatured = mapped.filter((p) => p.featured).slice(0, 8);
+  const drinks = mapped
+    .filter((p) => p.categoryHandle === "drinks" || p.category === "juice")
+    .slice(0, 6);
+
+  // Chocolate tray stays under Chocolates — still featured on the homepage.
+  const trayFromMedusa = mapped.filter(
+    (p) => p.handle === "chocolate-tray" || p.category === "tray"
+  );
 
   return {
     featured: pick(featuredProducts()).length
@@ -217,9 +285,10 @@ export async function getHomepageProducts(): Promise<{
       : medusaFeatured.length
         ? medusaFeatured
         : mapped.slice(0, 8),
-    juices: pick(productsBySection("juices")),
-    tray: pick(productsBySection("tray")),
-    byob: pick(productsBySection("byob")),
+    juices: drinks.length ? drinks : pick(productsBySection("juices")),
+    tray: trayFromMedusa.length
+      ? trayFromMedusa
+      : pick(productsBySection("tray")),
     source: "medusa",
   };
 }
@@ -230,7 +299,10 @@ export async function getCatalogProducts(): Promise<{
 }> {
   const mapped = await getMedusaProducts();
   if (mapped) {
-    return { products: mapped.filter((p) => !p.exampleOnly), source: "medusa" };
+    return {
+      products: mapped.filter((p) => !p.exampleOnly),
+      source: "medusa",
+    };
   }
   return {
     products: PRODUCTS.filter((p) => !p.exampleOnly).map(asFallback),
@@ -238,27 +310,44 @@ export async function getCatalogProducts(): Promise<{
   };
 }
 
+export async function getProductsByCategoryHandle(
+  categoryHandle: string
+): Promise<StorefrontProduct[]> {
+  const { products } = await getCatalogProducts();
+  return products.filter((p) => p.categoryHandle === categoryHandle);
+}
+
+/**
+ * PDP lookup. When Medusa is configured, only return products that exist in
+ * Medusa — never revive deleted local SKUs (e.g. former BYOB bars).
+ */
 export async function getStorefrontProduct(
   handle: string
 ): Promise<StorefrontProduct | null> {
-  const mapped = await getMedusaProducts();
-  if (mapped) {
-    const hit = mapped.find((p) => p.handle === handle);
-    if (hit) return hit;
+  if (DELETED_HANDLES.has(handle)) return null;
+
+  if (hasPublishableKey()) {
+    const mapped = await getMedusaProducts();
+    if (mapped) {
+      return mapped.find((p) => p.handle === handle) || null;
+    }
+    // Medusa configured but unreachable — do not fall back to local PDP data.
+    return null;
   }
-  const local = PRODUCTS.find((p) => p.handle === handle);
+
+  const local = PRODUCTS.find((p) => p.handle === handle && !p.exampleOnly);
   return local ? asFallback(local) : null;
 }
 
 export async function listProductHandles(): Promise<string[]> {
   const mapped = await getMedusaProducts();
-  if (mapped?.length) return mapped.map((p) => p.handle);
-  return PRODUCTS.map((p) => p.handle);
+  if (mapped?.length) {
+    return mapped.map((p) => p.handle).filter((h) => !DELETED_HANDLES.has(h));
+  }
+  if (hasPublishableKey()) return [];
+  return PRODUCTS.filter((p) => !p.exampleOnly).map((p) => p.handle);
 }
 
 export function withLocalAssetPaths(product: ChoccorProduct): StorefrontProduct {
   return asFallback(product);
 }
-
-/** @deprecated import from `@/lib/medusa/products` */
-export type { StorefrontProduct as StorefrontProductType };

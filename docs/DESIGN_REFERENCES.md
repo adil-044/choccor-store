@@ -51,11 +51,11 @@ Broader Awwwards ecommerce patterns also informed pinning, horizontal rails, and
 2. **Oversized real product imagery** — Courtney’s cream-studio mockups only  
 3. **Scroll-pinned storytelling** — Build-a-box and tray chapters pin while copy progresses  
 4. **Horizontal product rail** — featured chocolates as a scrubbed/scrollable runway  
-5. **Magnetic CTAs** — Shop / Build a Box buttons with subtle cursor magnetism  
+5. **Magnetic CTAs** — Shop / Fundraiser buttons with subtle cursor magnetism  
 6. **Soft cursor glow** — cream/cocoa ambient follow (disabled under reduced motion)  
 7. **Lenis smooth scrolling** — paired with GSAP ScrollTrigger  
 8. **Cream ↔ dark chocolate contrast** — light merchandising vs rich cocoa chapters  
-9. **Conversion clarity** — persistent Shop + Build a Box paths; Price TBC placeholders only  
+9. **Conversion clarity** — persistent Shop + Fundraiser paths; Medusa calculated prices when set  
 
 ## Hard constraints (unchanged)
 

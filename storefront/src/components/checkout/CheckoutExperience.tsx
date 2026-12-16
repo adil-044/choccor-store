@@ -6,7 +6,6 @@ import {
   FormEvent,
   useCallback,
   useEffect,
-  useMemo,
   useState,
 } from "react";
 import {
@@ -164,7 +163,7 @@ function StripePay({
 }
 
 export function CheckoutExperience() {
-  const { cart, lines, ready, refresh, itemCount } = useCart();
+  const { cart, ready, refresh, itemCount } = useCart();
   const [step, setStep] = useState<Step>("contact");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -181,11 +180,6 @@ export function CheckoutExperience() {
   useEffect(() => {
     setLiveCart(cart);
   }, [cart]);
-
-  const medusaOnlyCount = useMemo(
-    () => lines.filter((l) => l.kind === "product").reduce((s, l) => s + l.quantity, 0),
-    [lines]
-  );
 
   const onContact = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -260,14 +254,14 @@ export function CheckoutExperience() {
     );
   }
 
-  if (itemCount === 0 || medusaOnlyCount === 0) {
+  if (itemCount === 0) {
     return (
       <div className="container-choc section-pad max-w-2xl">
         <p className="eyebrow">Checkout</p>
         <h1 className="display-lg mt-3">Your cart is empty</h1>
         <p className="mt-4 text-muted">
-          Add chocolates from the shop to check out. Custom boxes can be ordered
-          by contacting us for now.
+          Add chocolates from the shop to check out, or support the fundraiser
+          with any amount you choose.
         </p>
         <Link href="/shop/" className="btn-primary mt-8 inline-flex w-auto">
           Shop chocolates

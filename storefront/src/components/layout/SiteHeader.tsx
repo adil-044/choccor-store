@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
+import type { StoreCategory } from "@/lib/medusa";
 import { NAV_PRIMARY, SITE } from "@/lib/site";
 
 const TICKER = [
   "Handmade gourmet chocolates",
-  "Build a box of 9",
+  "Support the fundraiser",
   "More than just chocolate",
 ];
 
@@ -35,7 +36,11 @@ function Flourish() {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({
+  categories = [],
+}: {
+  categories?: StoreCategory[];
+}) {
   const [open, setOpen] = useState(false);
   const { itemCount, openDrawer } = useCart();
 
@@ -47,6 +52,11 @@ export function SiteHeader() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
+
+  const shopLinks = categories.map((c) => ({
+    href: `/shop/?category=${encodeURIComponent(c.handle)}`,
+    label: c.name,
+  }));
 
   return (
     <header className="sticky top-0 z-50 bg-cream">
@@ -144,6 +154,31 @@ export function SiteHeader() {
         </div>
       </div>
 
+      {shopLinks.length > 0 && (
+        <div className="hidden border-b border-[var(--line)] bg-cream-soft/80 lg:block">
+          <nav
+            className="container-choc flex h-10 items-center gap-6 overflow-x-auto"
+            aria-label="Shop categories"
+          >
+            <Link
+              href="/shop/"
+              className="shrink-0 text-[11px] uppercase tracking-[0.16em] text-muted transition hover:text-charcoal focus-ring rounded-sm"
+            >
+              All
+            </Link>
+            {shopLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="shrink-0 text-[11px] uppercase tracking-[0.16em] text-charcoal/75 transition hover:text-charcoal focus-ring rounded-sm"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      )}
+
       {open && (
         <div
           id="mobile-nav"
@@ -161,6 +196,30 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               )
+            )}
+            {shopLinks.length > 0 && (
+              <div className="mt-2 border-t border-[var(--line)] pt-3">
+                <p className="px-2 pb-1 text-[10px] uppercase tracking-[0.2em] text-muted">
+                  Shop
+                </p>
+                <Link
+                  href="/shop/"
+                  className="focus-ring rounded-sm px-2 py-2.5 text-sm text-charcoal"
+                  onClick={() => setOpen(false)}
+                >
+                  All products
+                </Link>
+                {shopLinks.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="focus-ring block rounded-sm px-2 py-2.5 text-sm text-charcoal"
+                    onClick={() => setOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
             )}
             <button
               type="button"

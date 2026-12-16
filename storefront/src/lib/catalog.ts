@@ -31,7 +31,7 @@ export type ChoccorProduct = {
   /** Customer-facing label while prices are unconfirmed. */
   priceLabel: "Price coming soon";
   featured?: boolean;
-  homepageSection?: "featured" | "juices" | "tray" | "byob";
+  homepageSection?: "featured" | "juices" | "tray";
   ingredients?: string[];
   /** When true, do not treat as a named SKU for sale. */
   exampleOnly?: boolean;
@@ -69,14 +69,14 @@ export const FAQ_ITEMS = [
       "Every piece is handmade by Courtney Foreman — crafted with care as sweet, blissful treats meant to be savoured one moment at a time.",
   },
   {
-    question: "Do you offer Build Your Own Bar?",
+    question: "What drinks do you offer?",
     answer:
-      "Yes — Build Your Own Bar lets you choose your chocolate style. Build a box of 9 from Courtney's handmade chocolates.",
+      "Choccor's natural drink lineup includes Berry Rush, Avocado Boost, and Peanut Punch.",
   },
   {
-    question: "What juices do you offer?",
+    question: "How does the fundraiser work?",
     answer:
-      "Choccor's natural juice lineup includes Berry Rush, Avocado Boost, and Peanut Punch.",
+      "Choose any amount you’re comfortable giving (in Canadian dollars), pick an optional thank-you gift from our lifestyle collection when available, and check out securely online.",
   },
   {
     question: "Can I order a chocolate tray for parties or gifting?",
@@ -86,7 +86,7 @@ export const FAQ_ITEMS = [
   {
     question: "Where can I see prices?",
     answer:
-      "Retail pricing will appear on the site soon. Until then, each product shows Price coming soon.",
+      "Prices show on each product when set in the shop. Amounts are in Canadian dollars.",
   },
 ] as const;
 
@@ -270,42 +270,6 @@ export const PRODUCTS: ChoccorProduct[] = [
     priceLabel: "Price coming soon",
     homepageSection: "juices",
   },
-  {
-    id: "prod_byob_milk_example",
-    handle: "build-your-own-bar-milk",
-    title: "Build Your Own Bar — Milk",
-    subtitle: "Build Your Own Bar — Milk",
-    description:
-      "Build Your Own Bar in milk chocolate. Build a box of 9.",
-    category: "custom",
-    image: "/products/build-your-own-bar-milk.webp",
-    imageAlt: "Build Your Own Bar — Milk chocolate",
-    pricePlaceholder: true,
-    priceLabel: "Price coming soon",
-    homepageSection: "byob",
-    exampleOnly: true,
-    openQuestions: [
-      "Confirm whether the milk Build Your Own Bar photo needs a more specific SKU name.",
-    ],
-  },
-  {
-    id: "prod_byob_half_example",
-    handle: "build-your-own-bar-half-and-half",
-    title: "Build Your Own Bar — Half & Half",
-    subtitle: "Build Your Own Bar — Half & Half",
-    description:
-      "Build Your Own Bar half & half. Build a box of 9.",
-    category: "custom",
-    image: "/products/build-your-own-bar-half-and-half.webp",
-    imageAlt: "Build Your Own Bar — Half & Half chocolate",
-    pricePlaceholder: true,
-    priceLabel: "Price coming soon",
-    homepageSection: "byob",
-    exampleOnly: true,
-    openQuestions: [
-      "Confirm whether the half & half Build Your Own Bar photo needs a more specific SKU name.",
-    ],
-  },
 ];
 
 export function productsBySection(
@@ -318,62 +282,42 @@ export function featuredProducts() {
   return PRODUCTS.filter((p) => p.featured && !p.exampleOnly);
 }
 
-/** Sellable catalog entries (excludes BYOB photo examples). */
+/** Sellable catalog entries (excludes photo-only examples). */
 export function sellableProducts() {
   return PRODUCTS.filter((p) => !p.exampleOnly);
 }
 
-/** Bars / pieces eligible for a Build a Box of 9. */
-export function boxEligibleProducts() {
-  return PRODUCTS.filter(
-    (p) =>
-      !p.exampleOnly &&
-      (p.category === "chocolate" ||
-        p.category === "bar" ||
-        p.category === "bites")
-  );
-}
-
-export type ShopFilter = "all" | "chocolates" | "juices" | "trays";
-
-export function filterShopProducts<
-  T extends { category: ProductCategory; exampleOnly?: boolean },
->(products: T[], filter: ShopFilter): T[] {
-  switch (filter) {
-    case "chocolates":
-      return products.filter(
-        (p) =>
-          p.category === "chocolate" ||
-          p.category === "bar" ||
-          p.category === "bites"
-      );
-    case "juices":
-      return products.filter((p) => p.category === "juice");
-    case "trays":
-      return products.filter(
-        (p) => p.category === "tray" || p.category === "custom"
-      );
-    default:
-      return products.filter((p) => !p.exampleOnly);
-  }
-}
-
 export function collectionLabel(product: {
   category: ProductCategory;
+  categoryName?: string | null;
+  categoryHandle?: string | null;
 }): string {
+  if (product.categoryName) return product.categoryName;
+  switch (product.categoryHandle) {
+    case "chocolates":
+      return "Chocolates";
+    case "bars":
+      return "Bars";
+    case "drinks":
+      return "Drinks";
+    case "lifestyle":
+      return "Lifestyle";
+    default:
+      break;
+  }
   switch (product.category) {
     case "juice":
-      return "Natural juices";
+      return "Drinks";
     case "tray":
-      return "Trays & gifting";
+      return "Chocolates";
     case "custom":
-      return "Build your own";
+      return "Lifestyle";
     case "bites":
-      return "Bites";
+      return "Chocolates";
     case "bar":
       return "Bars";
     default:
-      return "Handmade chocolates";
+      return "Chocolates";
   }
 }
 

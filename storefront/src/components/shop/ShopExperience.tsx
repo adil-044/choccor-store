@@ -2,38 +2,43 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ProductTile } from "@/components/ui/ProductTile";
-import {
-  filterShopProducts,
-  type ShopFilter,
-} from "@/lib/catalog";
+import type { StoreCategory } from "@/lib/medusa";
 import type { StorefrontProduct } from "@/lib/medusa";
-
-const FILTERS: { id: ShopFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "chocolates", label: "Chocolates" },
-  { id: "juices", label: "Juices" },
-  { id: "trays", label: "Trays / Boxes" },
-];
 
 type SortKey = "featured" | "name-asc" | "name-desc";
 
-function filterFromSearch(): ShopFilter {
+function categoryFromSearch(): string {
   if (typeof window === "undefined") return "all";
-  const v = new URLSearchParams(window.location.search).get("filter");
-  if (v === "chocolates" || v === "juices" || v === "trays") return v;
-  return "all";
+  const params = new URLSearchParams(window.location.search);
+  return params.get("category") || params.get("filter") || "all";
 }
 
-export function ShopExperience({ products }: { products: StorefrontProduct[] }) {
-  const [filter, setFilter] = useState<ShopFilter>("all");
+export function ShopExperience({
+  products,
+  categories,
+}: {
+  products: StorefrontProduct[];
+  categories: StoreCategory[];
+}) {
+  const [filter, setFilter] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("featured");
 
   useEffect(() => {
-    setFilter(filterFromSearch());
+    setFilter(categoryFromSearch());
   }, []);
 
+  const tabs = useMemo(
+    () => [{ id: "all", label: "All" }, ...categories.map((c) => ({ id: c.handle, label: c.name }))],
+    [categories]
+  );
+
   const visible = useMemo(() => {
-    const filtered = filterShopProducts(products, filter);
+    const filtered =
+      filter === "all"
+        ? products.filter((p) => !p.exampleOnly)
+        : products.filter(
+            (p) => !p.exampleOnly && p.categoryHandle === filter
+          );
     const sorted = [...filtered];
     if (sort === "name-asc") {
       sorted.sort((a, b) => a.title.localeCompare(b.title));
@@ -43,11 +48,12 @@ export function ShopExperience({ products }: { products: StorefrontProduct[] }) 
     return sorted;
   }, [products, filter, sort]);
 
-  function selectFilter(next: ShopFilter) {
+  function selectFilter(next: string) {
     setFilter(next);
     const url = new URL(window.location.href);
-    if (next === "all") url.searchParams.delete("filter");
-    else url.searchParams.set("filter", next);
+    url.searchParams.delete("filter");
+    if (next === "all") url.searchParams.delete("category");
+    else url.searchParams.set("category", next);
     window.history.replaceState({}, "", url.toString());
   }
 
@@ -57,13 +63,13 @@ export function ShopExperience({ products }: { products: StorefrontProduct[] }) 
         <p className="eyebrow">Collection</p>
         <h1 className="display-lg mt-3">Shop</h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-          Handmade chocolates, trays, and natural juices from Courtney&apos;s
+          Handmade chocolates, bars, drinks, and lifestyle gifts from Courtney&apos;s
           kitchen.
         </p>
 
         <div className="mt-10 flex flex-col gap-4 border-y border-[var(--line)] py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Category">
-            {FILTERS.map((f) => (
+            {tabs.map((f) => (
               <button
                 key={f.id}
                 type="button"
@@ -95,11 +101,17 @@ export function ShopExperience({ products }: { products: StorefrontProduct[] }) 
           {visible.length} product{visible.length === 1 ? "" : "s"}
         </p>
 
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6">
-          {visible.map((product, i) => (
-            <ProductTile key={product.id} product={product} priority={i < 4} />
-          ))}
-        </div>
+        {visible.length === 0 ? (
+          <p className="mt-10 max-w-md text-sm leading-relaxed text-muted">
+            Nothing in this category yet. Browse all products, or check back soon.
+          </p>
+        ) : (
+          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6">
+            {visible.map((product, i) => (
+              <ProductTile key={product.id} product={product} priority={i < 4} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

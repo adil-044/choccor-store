@@ -3,7 +3,6 @@
 import { ApparelBand } from "@/components/home/ApparelBand";
 import { Bestsellers } from "@/components/home/Bestsellers";
 import { BrandHero } from "@/components/home/BrandHero";
-import { ByobBand } from "@/components/home/ByobBand";
 import { CategoryTiles } from "@/components/home/CategoryTiles";
 import { FeaturedSplit } from "@/components/home/FeaturedSplit";
 import { FundraiserBand } from "@/components/home/FundraiserBand";
@@ -23,7 +22,6 @@ export function HomeExperience({
   featured: StorefrontProduct[];
   juices: StorefrontProduct[];
   tray: StorefrontProduct[];
-  byob: StorefrontProduct[];
   source: "medusa" | "fallback";
 }) {
   const trayProduct = tray[0];
@@ -31,12 +29,12 @@ export function HomeExperience({
     (p) =>
       !p.exampleOnly &&
       p.category !== "juice" &&
-      p.category !== "tray"
+      p.category !== "tray" &&
+      p.categoryHandle !== "drinks" &&
+      p.categoryHandle !== "lifestyle"
   );
 
-  const gallery = trayProduct
-    ? buildGallery(trayProduct, featured)
-    : [];
+  const gallery = trayProduct ? buildGallery(trayProduct, featured) : [];
 
   return (
     <>
@@ -52,7 +50,6 @@ export function HomeExperience({
       <CategoryTiles />
       <Bestsellers products={bestsellers} />
       {trayProduct && <FeaturedSplit product={trayProduct} gallery={gallery} />}
-      <ByobBand />
       <JuicesBand products={juices} />
       <StoryTeaser />
       <ReviewsBand />
@@ -70,7 +67,6 @@ function buildGallery(
   const items: { src: string; alt: string }[] = [
     { src: hero.image, alt: hero.imageAlt },
   ];
-  // Avoid repeating pistachio photography used elsewhere on the homepage.
   const companions = featured.filter((p) =>
     ["baileys-dream", "mango-madness", "mint-chocolate", "coconut-and-almond"].includes(
       p.handle

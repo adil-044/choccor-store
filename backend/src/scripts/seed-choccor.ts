@@ -116,7 +116,7 @@ const PRODUCTS: SeedProduct[] = [
     handle: "protein-bites",
     description:
       "Oat energy bites topped with milk chocolate and a white drizzle — handmade Protein / Energy Bites from Choccor.",
-    category: "Bites",
+    category: "Chocolates",
     thumbnail: "/products/energy-bites.webp",
     metadata: {
       price_placeholder: true,
@@ -129,7 +129,7 @@ const PRODUCTS: SeedProduct[] = [
     handle: "chocolate-tray",
     description:
       "A generous handmade chocolate tray made for celebrations, parties, and thoughtful gifts.",
-    category: "Trays",
+    category: "Chocolates",
     thumbnail: "/products/chocolate-tray.webp",
     metadata: {
       price_placeholder: true,
@@ -141,7 +141,7 @@ const PRODUCTS: SeedProduct[] = [
     title: "Berry Rush",
     handle: "juice-berry-rush",
     description: "Choccor natural juice — Berry Rush.",
-    category: "Juices",
+    category: "Drinks",
     thumbnail: "/products/juice-berry-rush.webp",
     metadata: {
       price_placeholder: true,
@@ -153,7 +153,7 @@ const PRODUCTS: SeedProduct[] = [
     title: "Avocado Boost",
     handle: "juice-avocado-boost",
     description: "Choccor natural juice — Avocado Boost.",
-    category: "Juices",
+    category: "Drinks",
     thumbnail: "/products/juice-avocado-boost.webp",
     metadata: {
       price_placeholder: true,
@@ -165,44 +165,12 @@ const PRODUCTS: SeedProduct[] = [
     title: "Peanut Punch",
     handle: "juice-peanut-punch",
     description: "Choccor natural juice — Peanut Punch.",
-    category: "Juices",
+    category: "Drinks",
     thumbnail: "/products/juice-peanut-punch.webp",
     metadata: {
       price_placeholder: true,
       price_label: "Price TBC",
       homepage_section: "juices",
-    },
-  },
-  {
-    title: "Build Your Own Bar — Milk",
-    handle: "build-your-own-bar-milk",
-    description:
-      "Build Your Own Bar in milk chocolate. Box sets are 9 bars in each.",
-    category: "Custom",
-    thumbnail: "/products/build-your-own-bar-milk.webp",
-    metadata: {
-      price_placeholder: true,
-      price_label: "Price TBC",
-      homepage_section: "byob",
-      example_only: true,
-      open_question:
-        "Confirm whether the milk Build Your Own Bar photo needs a more specific SKU name.",
-    },
-  },
-  {
-    title: "Build Your Own Bar — Half & Half",
-    handle: "build-your-own-bar-half-and-half",
-    description:
-      "Build Your Own Bar half & half. Box sets are 9 bars in each.",
-    category: "Custom",
-    thumbnail: "/products/build-your-own-bar-half-and-half.webp",
-    metadata: {
-      price_placeholder: true,
-      price_label: "Price TBC",
-      homepage_section: "byob",
-      example_only: true,
-      open_question:
-        "Confirm whether the half & half Build Your Own Bar photo needs a more specific SKU name.",
     },
   },
 ];
@@ -248,7 +216,21 @@ export default async function seedChoccor({ container }: ExecArgs) {
   });
   const shippingProfile = shippingProfiles[0];
 
-  const categoryNames = [...new Set(PRODUCTS.map((p) => p.category))];
+  const CATEGORY_HANDLES: Record<string, string> = {
+    Chocolates: "chocolates",
+    Bars: "bars",
+    Drinks: "drinks",
+    Lifestyle: "lifestyle",
+  };
+  const categoryNames = [
+    ...new Set([
+      ...PRODUCTS.map((p) => p.category),
+      "Chocolates",
+      "Bars",
+      "Drinks",
+      "Lifestyle",
+    ]),
+  ];
   const { data: existingCategories } = await query.graph({
     entity: "product_category",
     fields: ["id", "name", "handle"],
@@ -267,6 +249,7 @@ export default async function seedChoccor({ container }: ExecArgs) {
       input: {
         product_categories: missingCategories.map((name) => ({
           name,
+          handle: CATEGORY_HANDLES[name] || name.toLowerCase(),
           is_active: true,
         })),
       },

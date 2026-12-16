@@ -7,26 +7,25 @@ import { withBasePath } from "@/lib/paths";
 
 const TILES = [
   {
-    href: "/shop/?filter=chocolates",
+    href: "/shop/?category=chocolates",
     label: "Chocolates",
     copy: "Named pieces from Courtney's kitchen",
     image: "/products/baileys-dream.webp",
     alt: "Baileys Dream chocolate on cream studio background",
   },
   {
-    href: "/build-a-box/",
-    label: "Build a Box",
-    copy: "Build a box of 9 — your selection",
-    // Product photo (no banner typography) so object-cover never cuts lettering
-    image: "/products/build-your-own-bar-milk.webp",
-    alt: "Build Your Own Bar — milk chocolate",
-  },
-  {
-    href: "/juices/",
-    label: "Juices",
+    href: "/shop/?category=drinks",
+    label: "Drinks",
     copy: "Berry Rush, Avocado Boost, Peanut Punch",
     image: "/products/juice-berry-rush.webp",
     alt: "Berry Rush natural juice",
+  },
+  {
+    href: "/fundraiser/",
+    label: "Fundraiser",
+    copy: "Give what you want — pick a thank-you gift",
+    image: "/apparel/poster-16x9.webp",
+    alt: "Choccor apparel and lifestyle",
   },
 ] as const;
 

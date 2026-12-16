@@ -98,10 +98,10 @@ export function BrandHero() {
                 </span>
               </Link>
               <Link
-                href="/build-a-box/"
+                href="/fundraiser/"
                 className="btn-secondary w-full sm:w-auto"
               >
-                Build a box
+                Support the fundraiser
               </Link>
             </div>
           </div>

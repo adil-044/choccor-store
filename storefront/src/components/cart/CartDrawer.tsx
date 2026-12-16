@@ -102,11 +102,6 @@ export function CartDrawer() {
                     <p className="font-display text-lg leading-tight text-charcoal">
                       {line.title}
                     </p>
-                    {line.kind === "box" && line.boxItems && (
-                      <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted">
-                        {line.boxItems.map((b) => b.title).join(" · ")}
-                      </p>
-                    )}
                     <p className="mt-2 text-xs tracking-wide text-muted">
                       {formatProductPrice(line.unitPrice, line.currencyCode || currency)}
                     </p>
