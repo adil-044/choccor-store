@@ -30,11 +30,10 @@ export function Bestsellers({ products }: { products: StorefrontProduct[] }) {
           </Link>
         </div>
         <div className="grid grid-cols-2 items-stretch gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
-          {list.map((product, i) => (
+          {list.map((product) => (
             <ProductTile
               key={product.id}
               product={product}
-              priority={i < 2}
               showQuickAdd
               compactMeta
             />

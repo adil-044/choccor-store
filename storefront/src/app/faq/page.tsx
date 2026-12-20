@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FAQ_ITEMS } from "@/lib/catalog";
+import { FaqAccordion } from "@/components/faq/FaqAccordion";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -18,26 +18,7 @@ export default function FaqPage() {
           A few answers to get you started. More details coming soon.
         </p>
 
-        <div className="mt-12 space-y-0 border-t border-[var(--line)]">
-          {FAQ_ITEMS.map((item) => (
-            <details
-              key={item.question}
-              className="group border-b border-[var(--line)] py-5"
-            >
-              <summary className="cursor-pointer list-none font-display text-2xl text-charcoal focus-ring rounded-sm [&::-webkit-details-marker]:hidden">
-                <span className="flex items-center justify-between gap-4">
-                  {item.question}
-                  <span className="text-muted transition group-open:rotate-45">
-                    +
-                  </span>
-                </span>
-              </summary>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-                {item.answer}
-              </p>
-            </details>
-          ))}
-        </div>
+        <FaqAccordion />
 
         <p className="mt-10 text-sm text-muted">
           Need something else?{" "}

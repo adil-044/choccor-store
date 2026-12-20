@@ -1,10 +1,32 @@
+import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
+
+function resolveDeploymentId(): string {
+  const fromEnv =
+    process.env.GIT_SHA ||
+    process.env.SOURCE_VERSION ||
+    process.env.VERCEL_GIT_COMMIT_SHA ||
+    process.env.GITHUB_SHA;
+  if (fromEnv) return fromEnv.slice(0, 12);
+  try {
+    return execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim();
+  } catch {
+    return `build-${Date.now()}`;
+  }
+}
+
+const deploymentId = resolveDeploymentId();
 
 /**
  * Self-hosted Next.js (VPS + Caddy at choccor.store).
  * No static export / GitHub Pages basePath.
+ *
+ * `deploymentId` enables Next.js skew protection so stale tabs after a deploy
+ * reload cleanly instead of throwing "Application error: a client-side exception".
  */
 const nextConfig: NextConfig = {
+  deploymentId,
+  generateBuildId: async () => deploymentId,
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "api.choccor.store", pathname: "/**" },
@@ -87,7 +109,7 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
-    optimizePackageImports: ["gsap"],
+    optimizePackageImports: ["gsap", "motion"],
   },
 };
 

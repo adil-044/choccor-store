@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { useEffect, useState } from "react";
 import { ProductTile } from "@/components/ui/ProductTile";
 import { collectionLabel } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
@@ -22,7 +23,10 @@ export function ProductDetail({
   const [active, setActive] = useState(0);
   const [qty, setQty] = useState(1);
   const [busy, setBusy] = useState(false);
+  const [addedFlash, setAddedFlash] = useState(false);
   const [cartError, setCartError] = useState<string | null>(null);
+  const [stickyVisible, setStickyVisible] = useState(false);
+  const reduce = useReducedMotion();
   const canAdd = product.canAddToCart && !product.exampleOnly;
   const hasIngredients = Boolean(product.ingredients?.length);
   const [openAcc, setOpenAcc] = useState<string | null>(
@@ -30,8 +34,6 @@ export function ProductDetail({
   );
   const shot = gallery[active] ?? gallery[0];
 
-  // Only ship accordions with real or intentional customer copy.
-  // No invented storage guidance — hide Storage until Courtney confirms it.
   const accordions: { id: string; title: string; body: string }[] = [];
   if (hasIngredients) {
     accordions.push({
@@ -45,6 +47,32 @@ export function ProductDetail({
     title: "Allergens",
     body: "Please contact us for ingredient and allergen information.",
   });
+
+  useEffect(() => {
+    const onScroll = () => setStickyVisible(window.scrollY > 420);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  async function handleAdd() {
+    setCartError(null);
+    setBusy(true);
+    const res = await addProduct({
+      handle: product.handle,
+      title: product.title,
+      image: product.image,
+      quantity: qty,
+      variantId: product.variantId,
+    });
+    setBusy(false);
+    if (!res.ok) {
+      setCartError(res.error || "Could not add to cart.");
+      return;
+    }
+    setAddedFlash(true);
+    window.setTimeout(() => setAddedFlash(false), 1200);
+  }
 
   return (
     <div className="border-b border-[var(--line)]">
@@ -64,17 +92,27 @@ export function ProductDetail({
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
             <div className="relative aspect-[4/5] overflow-hidden bg-cream-deep/40 sm:aspect-[5/6]">
-              {shot && (
-                <Image
-                  key={shot.src}
-                  src={shot.src}
-                  alt={shot.alt}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="object-cover"
-                />
-              )}
+              <AnimatePresence mode="wait">
+                {shot && (
+                  <m.div
+                    key={shot.src}
+                    className="absolute inset-0"
+                    initial={reduce ? false : { opacity: 0.35, scale: 1.03 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={reduce ? undefined : { opacity: 0 }}
+                    transition={{ duration: 0.4 }}
+                  >
+                    <Image
+                      src={shot.src}
+                      alt={shot.alt}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 58vw"
+                      className="object-cover"
+                    />
+                  </m.div>
+                )}
+              </AnimatePresence>
               <div className="absolute bottom-4 right-4 rounded-sm bg-cream/90 px-2.5 py-1 text-[11px] tracking-wide text-charcoal">
                 {active + 1} / {gallery.length}
               </div>
@@ -106,7 +144,12 @@ export function ProductDetail({
             )}
           </div>
 
-          <div className="flex flex-col lg:col-span-5 lg:pt-2">
+          <m.div
+            className="flex flex-col lg:col-span-5 lg:pt-2"
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+          >
             <p className="label-caps text-gold">{collectionLabel(product)}</p>
             <h1 className="mt-4 font-display text-[clamp(2.4rem,4vw,3.6rem)] leading-[1.05] tracking-[-0.02em] text-charcoal">
               {product.title}
@@ -158,29 +201,22 @@ export function ProductDetail({
                   />
                 </div>
 
-                <button
+                <m.button
                   type="button"
                   className="btn-primary mt-6 w-full"
                   disabled={busy}
-                  onClick={async () => {
-                    setCartError(null);
-                    setBusy(true);
-                    const res = await addProduct({
-                      handle: product.handle,
-                      title: product.title,
-                      image: product.image,
-                      quantity: qty,
-                      variantId: product.variantId,
-                    });
-                    setBusy(false);
-                    if (!res.ok) setCartError(res.error || "Could not add to cart.");
-                  }}
+                  onClick={() => void handleAdd()}
+                  animate={
+                    addedFlash && !reduce
+                      ? { scale: [1, 1.03, 1] }
+                      : undefined
+                  }
                 >
-                  {busy ? "Adding…" : "Add to cart"}
+                  {busy ? "Adding…" : addedFlash ? "Added ✓" : "Add to cart"}
                   <span className="text-gold" aria-hidden>
                     ❦
                   </span>
-                </button>
+                </m.button>
                 {cartError && (
                   <p className="mt-3 text-sm text-cocoa" role="alert">
                     {cartError}
@@ -212,16 +248,25 @@ export function ProductDetail({
                         {open ? "−" : "+"}
                       </span>
                     </button>
-                    {open && (
-                      <p className="pb-4 text-sm leading-relaxed text-muted">
-                        {acc.body}
-                      </p>
-                    )}
+                    <AnimatePresence initial={false}>
+                      {open && (
+                        <m.div
+                          initial={reduce ? false : { height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={reduce ? undefined : { height: 0, opacity: 0 }}
+                          className="overflow-hidden"
+                        >
+                          <p className="pb-4 text-sm leading-relaxed text-muted">
+                            {acc.body}
+                          </p>
+                        </m.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               })}
             </div>
-          </div>
+          </m.div>
         </div>
 
         {related.length > 0 && (
@@ -236,6 +281,29 @@ export function ProductDetail({
           </div>
         )}
       </div>
+
+      {canAdd && (
+        <AnimatePresence>
+          {stickyVisible && (
+            <m.div
+              className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-cream/95 p-3 backdrop-blur-sm lg:hidden"
+              initial={reduce ? false : { y: "100%" }}
+              animate={{ y: 0 }}
+              exit={reduce ? undefined : { y: "100%" }}
+              transition={{ type: "spring", stiffness: 380, damping: 36 }}
+            >
+              <button
+                type="button"
+                className="btn-primary w-full"
+                disabled={busy}
+                onClick={() => void handleAdd()}
+              >
+                {busy ? "Adding…" : `Add · ${formatProductPrice(product.priceAmount, product.currencyCode)}`}
+              </button>
+            </m.div>
+          )}
+        </AnimatePresence>
+      )}
     </div>
   );
 }
